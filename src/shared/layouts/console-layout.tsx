@@ -153,6 +153,7 @@ type NotificationRoute = keyof typeof NOTIFICATION_ROUTES;
 type SystemRoute = keyof typeof SYSTEM_ROUTES;
 type TopRoute =
   | '/comments'
+  | '/chat-moderation'
   | '/achievements'
   | '/stickers'
   | '/profile-covers'
@@ -194,6 +195,7 @@ const BREADCRUMB_LABELS: Record<string, string> = {
   'word-reports': 'Laporan Entri',
   comments: 'Komentar',
   'comment-blocklist': 'Blocklist',
+  'chat-moderation': 'Chat terhapus',
   'search-misses': 'Pencarian',
   'vote-moderation': 'Vote',
   'audit-logs': 'Audit Log',
@@ -328,6 +330,10 @@ export function ConsoleLayout() {
       },
       { key: '/comments', icon: <CommentOutlined />, label: 'Komentar' },
     ];
+    // Endpoint salinan moderasi chat = admin/root saja.
+    if (canManageUsers) {
+      items.push({ key: '/chat-moderation', icon: <MessageOutlined />, label: 'Chat terhapus' });
+    }
     if (canModerateContent) {
       items.push({
         key: EKSPLORASI_GROUP_KEY,

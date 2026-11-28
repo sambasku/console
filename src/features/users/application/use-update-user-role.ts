@@ -130,12 +130,14 @@ export function useUpdateUserTeam() {
       id: string;
       username: string;
       is_team?: boolean;
+      team_full_name?: string | null;
       team_as?: string | null;
       team_note?: string | null;
       team_sort_order?: number | null;
     }) =>
       updateUserTeamRequest(vars.id, {
         is_team: vars.is_team,
+        team_full_name: vars.team_full_name,
         team_as: vars.team_as,
         team_note: vars.team_note,
         team_sort_order: vars.team_sort_order,

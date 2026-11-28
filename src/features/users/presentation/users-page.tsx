@@ -73,6 +73,7 @@ export function UsersPage() {
   const [pendingRoles, setPendingRoles] = useState<PendingRoleMap>({});
   const [teamModalUser, setTeamModalUser] = useState<AdminUserListItem | null>(null);
   const [teamForm] = Form.useForm<{
+    team_full_name: string;
     team_as: string;
     team_note: string;
     team_sort_order: number | null;
@@ -88,6 +89,7 @@ export function UsersPage() {
   const openTeamModal = useCallback((row: AdminUserListItem) => {
     setTeamModalUser(row);
     teamForm.setFieldsValue({
+      team_full_name: row.teamFullName ?? '',
       team_as: row.teamAs ?? '',
       team_note: row.teamNote ?? '',
       team_sort_order: row.teamSortOrder ?? null,
@@ -97,12 +99,14 @@ export function UsersPage() {
   const saveTeamModal = useCallback(async () => {
     if (!teamModalUser) return;
     const values = await teamForm.validateFields();
+    const teamFullName = (values.team_full_name ?? '').trim();
     const teamAs = values.team_as.trim();
     const note = values.team_note.trim();
     await updateTeam.mutateAsync({
       id: teamModalUser.id,
       username: teamModalUser.username,
       is_team: true,
+      team_full_name: teamFullName.length > 0 ? teamFullName : null,
       team_as: teamAs.length > 0 ? teamAs : null,
       team_note: note.length > 0 ? note : null,
       team_sort_order: values.team_sort_order ?? null,
@@ -604,12 +608,20 @@ export function UsersPage() {
       >
         <Form form={teamForm} layout="vertical">
           <Form.Item
+            name="team_full_name"
+            label="Nama lengkap tim"
+            extra="Opsional. Jika diisi, tampil sebagai nama utama di halaman Tim Kami. Kosongkan untuk memakai nama tampilan akun."
+            rules={[{ max: 200, message: 'Maksimal 200 karakter' }]}
+          >
+            <Input placeholder="Kosongkan jika sama dengan nama akun" maxLength={200} autoFocus />
+          </Form.Item>
+          <Form.Item
             name="team_as"
             label="Peran singkat"
             extra="Satu baris di bawah nama, mis. Developer."
             rules={[{ max: 200, message: 'Maksimal 200 karakter' }]}
           >
-            <Input placeholder="Developer" maxLength={200} autoFocus />
+            <Input placeholder="Developer" maxLength={200} />
           </Form.Item>
           <Form.Item
             name="team_sort_order"

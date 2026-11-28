@@ -20,6 +20,7 @@ export interface AdminUserWire {
   email_verified?: boolean;
   email_verified_at?: string | null;
   is_team?: boolean;
+  team_full_name?: string | null;
   team_as?: string | null;
   team_note?: string | null;
   team_sort_order?: number | null;
@@ -105,6 +106,7 @@ export async function updateUserTeamRequest(
   id: string,
   body: {
     is_team?: boolean;
+    team_full_name?: string | null;
     team_as?: string | null;
     team_note?: string | null;
     team_sort_order?: number | null;

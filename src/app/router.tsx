@@ -20,6 +20,7 @@ import { ImportHistoryDetailPage } from '@/features/words/presentation/import-hi
 import { ContributionsPage } from '@/features/contributions/presentation/contributions-page';
 import { CommentsPage } from '@/features/comments/presentation/comments-page';
 import { CommentBlocklistPage } from '@/features/comment-blocklist/presentation/comment-blocklist-page';
+import { ChatModerationPage } from '@/features/chat-moderation/presentation/chat-moderation-page';
 import { SearchMissesPage } from '@/features/search-miss/presentation/search-misses-page';
 import { VoteModerationPage } from '@/features/vote-moderation/presentation/vote-moderation-page';
 import { WordSuggestionsPage } from '@/features/word-suggestions/presentation/word-suggestions-page';
@@ -259,6 +260,12 @@ const commentBlocklistRoute = createRoute({
   getParentRoute: () => consoleLayoutRoute,
   path: '/comment-blocklist',
   component: CommentBlocklistPage,
+});
+
+const chatModerationRoute = createRoute({
+  getParentRoute: () => consoleLayoutRoute,
+  path: '/chat-moderation',
+  component: ChatModerationPage,
 });
 
 const searchMissesRoute = createRoute({
@@ -739,6 +746,7 @@ const routeTree = rootRoute.addChildren([
     discussionDetailRoute,
     commentsRoute,
     commentBlocklistRoute,
+    chatModerationRoute,
     searchMissesRoute,
     voteModerationRoute,
     wordSuggestionsRoute,
