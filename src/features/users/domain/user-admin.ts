@@ -24,6 +24,7 @@ export interface AdminUserListItem {
   /** Kadaluarsa OTP terakhir (ISO); null = tidak ada OTP tertunda. */
   otpExpiresAt: string | null;
   isTeam: boolean;
+  teamFullName: string | null;
   teamAs: string | null;
   teamNote: string | null;
   teamSortOrder: number | null;

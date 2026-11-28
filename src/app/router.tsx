@@ -20,6 +20,7 @@ import { ImportHistoryDetailPage } from '@/features/words/presentation/import-hi
 import { ContributionsPage } from '@/features/contributions/presentation/contributions-page';
 import { CommentsPage } from '@/features/comments/presentation/comments-page';
 import { CommentBlocklistPage } from '@/features/comment-blocklist/presentation/comment-blocklist-page';
+import { ChatModerationPage } from '@/features/chat-moderation/presentation/chat-moderation-page';
 import { SearchMissesPage } from '@/features/search-miss/presentation/search-misses-page';
 import { VoteModerationPage } from '@/features/vote-moderation/presentation/vote-moderation-page';
 import { WordSuggestionsPage } from '@/features/word-suggestions/presentation/word-suggestions-page';
@@ -34,6 +35,7 @@ import { DiscussionsPage } from '@/features/discussions/presentation/discussions
 import { DiscussionDetailPage } from '@/features/discussions/presentation/discussion-detail-page';
 import { UsersPage } from '@/features/users/presentation/users-page';
 import { SponsorshipsPage } from '@/features/sponsorships/presentation/sponsorships-page';
+import { CashflowPage } from '@/features/cashflow/presentation/cashflow-page';
 import { AbusePage } from '@/features/abuse/presentation/abuse-page';
 import { VerifierApplicationsPage } from '@/features/verifier-applications/presentation/verifier-applications-page';
 import { VerifierApplicationDetailPage } from '@/features/verifier-applications/presentation/verifier-application-detail-page';
@@ -54,6 +56,7 @@ import { UsahaPage } from '@/features/usaha/presentation/usaha-page';
 import { UsahaViewsPage } from '@/features/usaha/presentation/usaha-views-page';
 import { LayananPage } from '@/features/layanan/presentation/layanan-page';
 import { LayananViewsPage } from '@/features/layanan/presentation/layanan-views-page';
+import { LayananCategoriesPage } from '@/features/layanan/presentation/layanan-categories-page';
 import { KaryaPage } from '@/features/karya/presentation/karya-page';
 import { KaryaViewsPage } from '@/features/karya/presentation/karya-views-page';
 import { BalehoPage } from '@/features/baleho/presentation/baleho-page';
@@ -259,6 +262,12 @@ const commentBlocklistRoute = createRoute({
   component: CommentBlocklistPage,
 });
 
+const chatModerationRoute = createRoute({
+  getParentRoute: () => consoleLayoutRoute,
+  path: '/chat-moderation',
+  component: ChatModerationPage,
+});
+
 const searchMissesRoute = createRoute({
   getParentRoute: () => consoleLayoutRoute,
   path: '/search-misses',
@@ -341,6 +350,12 @@ const sponsorshipsRoute = createRoute({
   getParentRoute: () => consoleLayoutRoute,
   path: '/sponsorships',
   component: SponsorshipsPage,
+});
+
+const cashflowRoute = createRoute({
+  getParentRoute: () => consoleLayoutRoute,
+  path: '/cashflow',
+  component: CashflowPage,
 });
 
 const abuseRoute = createRoute({
@@ -482,6 +497,12 @@ const layananViewsRoute = createRoute({
   getParentRoute: () => consoleLayoutRoute,
   path: '/layanan/views',
   component: LayananViewsPage,
+});
+
+const layananCategoriesRoute = createRoute({
+  getParentRoute: () => consoleLayoutRoute,
+  path: '/layanan/kategori',
+  component: LayananCategoriesPage,
 });
 
 const karyaRoute = createRoute({
@@ -725,6 +746,7 @@ const routeTree = rootRoute.addChildren([
     discussionDetailRoute,
     commentsRoute,
     commentBlocklistRoute,
+    chatModerationRoute,
     searchMissesRoute,
     voteModerationRoute,
     wordSuggestionsRoute,
@@ -737,6 +759,7 @@ const routeTree = rootRoute.addChildren([
     bugReportsRoute,
     usersRoute,
     sponsorshipsRoute,
+    cashflowRoute,
     abuseRoute,
     abuseLegacyRoute,
     verifierApplicationsRoute,
@@ -760,6 +783,7 @@ const routeTree = rootRoute.addChildren([
   karyaRoute,
   karyaViewsRoute,
   layananViewsRoute,
+  layananCategoriesRoute,
   balehoRoute,
   leaderboardExclusionsRoute,
   usahaClaimsRoute,

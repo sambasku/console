@@ -48,6 +48,7 @@ UserOutlined,
   ReadOutlined,
   WhatsAppOutlined,
   MailOutlined,
+  WalletOutlined,
 } from '@ant-design/icons';
 import { Avatar, Breadcrumb, Button, Dropdown, Layout, Menu, Space, Tag, Typography, theme } from 'antd';
 import type { MenuProps } from 'antd';
@@ -87,7 +88,6 @@ const KAMUS_ROUTES = {
   '/word-suggestions': { icon: <EditOutlined />, label: 'Usul Edit' },
   '/lemma-merges': { icon: <MergeCellsOutlined />, label: 'Gabung kata' },
   '/word-reports': { icon: <WarningOutlined />, label: 'Laporan Entri' },
-  '/comments': { icon: <CommentOutlined />, label: 'Komentar' },
   '/comment-blocklist': { icon: <StopOutlined />, label: 'Blocklist' },
   '/search-misses': { icon: <SearchOutlined />, label: 'Pencarian' },
   '/vote-moderation': { icon: <LikeOutlined />, label: 'Vote' },
@@ -108,6 +108,7 @@ const EKSPLORASI_ROUTES = {
   '/events': { icon: <CalendarOutlined />, label: 'Acara' },
   '/usaha': { icon: <ShopOutlined />, label: 'Usaha' },
   '/layanan': { icon: <PhoneOutlined />, label: 'Layanan Publik' },
+  '/layanan/kategori': { icon: <AppstoreOutlined />, label: 'Kategori layanan' },
   '/karya': { icon: <PlayCircleOutlined />, label: 'Karya' },
   '/baleho': { icon: <AppstoreOutlined />, label: 'Baleho' },
   '/leaderboard': { icon: <TrophyOutlined />, label: 'Papan peringkat' },
@@ -151,11 +152,14 @@ type PermainanRoute = keyof typeof PERMAINAN_ROUTES;
 type NotificationRoute = keyof typeof NOTIFICATION_ROUTES;
 type SystemRoute = keyof typeof SYSTEM_ROUTES;
 type TopRoute =
+  | '/comments'
+  | '/chat-moderation'
   | '/achievements'
   | '/stickers'
   | '/profile-covers'
   | '/users'
   | '/sponsorships'
+  | '/cashflow'
   | '/audit-logs'
   | '/bug-reports'
   | '/verifier-applications'
@@ -191,6 +195,7 @@ const BREADCRUMB_LABELS: Record<string, string> = {
   'word-reports': 'Laporan Entri',
   comments: 'Komentar',
   'comment-blocklist': 'Blocklist',
+  'chat-moderation': 'Chat terhapus',
   'search-misses': 'Pencarian',
   'vote-moderation': 'Vote',
   'audit-logs': 'Audit Log',
@@ -203,6 +208,7 @@ const BREADCRUMB_LABELS: Record<string, string> = {
   announcements: 'Pengumuman',
   achievements: 'Pencapaian',
   stickers: 'Stiker',
+  cashflow: 'Keuangan',
   'profile-covers': 'Cover Profil',
   encyclopedia: 'Ensiklopedia',
   categories: 'Kategori',
@@ -214,6 +220,7 @@ const BREADCRUMB_LABELS: Record<string, string> = {
   'usaha-reports': 'Laporan usaha',
   usaha: 'Usaha',
   layanan: 'Layanan Publik',
+  kategori: 'Kategori layanan',
   karya: 'Karya',
   culinary: 'Kuliner',
   'culinary-categories': 'Kategori kuliner',
@@ -321,7 +328,12 @@ export function ConsoleLayout() {
         label: 'Kamus',
         children: kamusChildren,
       },
+      { key: '/comments', icon: <CommentOutlined />, label: 'Komentar' },
     ];
+    // Endpoint salinan moderasi chat = admin/root saja.
+    if (canManageUsers) {
+      items.push({ key: '/chat-moderation', icon: <MessageOutlined />, label: 'Chat terhapus' });
+    }
     if (canModerateContent) {
       items.push({
         key: EKSPLORASI_GROUP_KEY,
@@ -362,6 +374,7 @@ export function ConsoleLayout() {
         icon: <ShopOutlined />,
         label: 'Sponsor & Mitra',
       });
+      items.push({ key: '/cashflow', icon: <WalletOutlined />, label: 'Keuangan' });
       items.push({
         key: '/verifier-applications',
         icon: <SafetyCertificateOutlined />,

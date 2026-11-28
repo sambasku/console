@@ -18,6 +18,7 @@ export function normalizeAdminUserListItem(wire: AdminUserWire): AdminUserListIt
   emailVerifiedAt: wire.email_verified_at ?? null,
   otpExpiresAt: wire.otp?.expires_at ?? null,
   isTeam: wire.is_team ?? false,
+  teamFullName: wire.team_full_name ?? null,
   teamAs: wire.team_as ?? null,
   teamNote: wire.team_note ?? null,
   teamSortOrder: wire.team_sort_order ?? null,
