@@ -195,7 +195,7 @@ const BREADCRUMB_LABELS: Record<string, string> = {
   'word-reports': 'Entri',
   comments: 'Komentar',
   'comment-blocklist': 'Blocklist',
-  'chat-moderation': 'Chat terhapus',
+  'chat-moderation': 'Moderasi chat',
   'search-misses': 'Pencarian',
   'vote-moderation': 'Vote',
   'audit-logs': 'Audit Log',
@@ -344,7 +344,7 @@ export function ConsoleLayout() {
     ];
     // Endpoint salinan moderasi chat = admin/root saja.
     if (canManageUsers) {
-      items.push({ key: '/chat-moderation', icon: <MessageOutlined />, label: 'Chat terhapus' });
+      items.push({ key: '/chat-moderation', icon: <MessageOutlined />, label: 'Moderasi chat' });
     }
     if (canModerateContent) {
       items.push({

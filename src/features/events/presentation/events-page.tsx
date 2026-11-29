@@ -1,6 +1,6 @@
-import { useMemo, useState } from 'react';
-import { createColumnHelper, useTable } from '@tanstack/react-table';
-import { tableFeatureSet } from '../../../shared/components/table-features';
+import { useMemo, useState } from "react";
+import { createColumnHelper, useTable } from "@tanstack/react-table";
+import { tableFeatureSet } from "../../../shared/components/table-features";
 import {
   DeleteOutlined,
   EditOutlined,
@@ -8,8 +8,8 @@ import {
   PlusOutlined,
   ReloadOutlined,
   StopOutlined,
-} from '@ant-design/icons';
-import { useQuery } from '@tanstack/react-query';
+} from "@ant-design/icons";
+import { useQuery } from "@tanstack/react-query";
 import {
   Alert,
   App as AntdApp,
@@ -19,18 +19,19 @@ import {
   Popconfirm,
   Select,
   Space,
+  Tabs,
   Tag,
   Tooltip,
   Typography,
-} from 'antd';
-import { DataTable } from '@/shared/components/data-table';
-import { PageHeader } from '@/shared/components/page-header';
-import { normalizeError } from '@/shared/api/error';
-import { formatDateTime } from '@/shared/utils/format-datetime';
-import { useAuth } from '@/shared/auth/use-auth';
-import type { Event, EventContribution, EventStatus } from '../domain/event';
-import type { EventInput } from '../infrastructure/event-api';
-import { listPlacesRequest } from '@/features/places/infrastructure/place-api';
+} from "antd";
+import { DataTable } from "@/shared/components/data-table";
+import { PageHeader } from "@/shared/components/page-header";
+import { normalizeError } from "@/shared/api/error";
+import { formatDateTime } from "@/shared/utils/format-datetime";
+import { useAuth } from "@/shared/auth/use-auth";
+import type { Event, EventContribution, EventStatus } from "../domain/event";
+import type { EventInput } from "../infrastructure/event-api";
+import { listPlacesRequest } from "@/features/places/infrastructure/place-api";
 import {
   useCreateEvent,
   useDeleteEvent,
@@ -40,25 +41,25 @@ import {
   useReviewEventContribution,
   useSetEventCancelled,
   useUpdateEvent,
-} from '../application/use-events';
-import { useAllRegions } from '@/features/regions/application/use-regions';
-import { EventDrawer } from './event-drawer';
-import { EventProposalDrawer } from './event-proposal-drawer';
+} from "../application/use-events";
+import { useAllRegions } from "@/features/regions/application/use-regions";
+import { EventDrawer } from "./event-drawer";
+import { EventProposalDrawer } from "./event-proposal-drawer";
 
 const columnHelper = createColumnHelper<typeof tableFeatureSet, Event>();
 
-const OCCURRENCE_LABEL: Record<Event['occurrenceStatus'], string> = {
-  upcoming: 'Akan datang',
-  ongoing: 'Sedang berlangsung',
-  completed: 'Sudah selesai',
-  cancelled: 'Dibatalkan',
+const OCCURRENCE_LABEL: Record<Event["occurrenceStatus"], string> = {
+  upcoming: "Akan datang",
+  ongoing: "Sedang berlangsung",
+  completed: "Sudah selesai",
+  cancelled: "Dibatalkan",
 };
 
-const OCCURRENCE_COLOR: Record<Event['occurrenceStatus'], string> = {
-  upcoming: 'blue',
-  ongoing: 'green',
-  completed: 'default',
-  cancelled: 'red',
+const OCCURRENCE_COLOR: Record<Event["occurrenceStatus"], string> = {
+  upcoming: "blue",
+  ongoing: "green",
+  completed: "default",
+  cancelled: "red",
 };
 
 function ContributionQueue({
@@ -77,19 +78,24 @@ function ContributionQueue({
   onPreview: (row: EventContribution) => void;
 }) {
   return (
-    <Space direction="vertical" size={8} style={{ marginBottom: 16, width: '100%' }}>
-      <Space wrap style={{ width: '100%', justifyContent: 'space-between' }}>
+    <Space
+      direction="vertical"
+      size={8}
+      style={{ marginBottom: 16, width: "100%" }}
+    >
+      <Space wrap style={{ width: "100%", justifyContent: "space-between" }}>
         <Typography.Text strong>
-          {decided ? 'Riwayat usulan' : 'Usulan menunggu tinjauan'} ({rows.length})
+          {decided ? "Riwayat usulan" : "Usulan menunggu tinjauan"} (
+          {rows.length})
         </Typography.Text>
         <Space wrap>
           <Select
-            value={decided ? 'history' : 'pending'}
+            value={decided ? "history" : "pending"}
             style={{ width: 160 }}
-            onChange={(v) => onDecidedChange(v === 'history')}
+            onChange={(v) => onDecidedChange(v === "history")}
             options={[
-              { value: 'pending', label: 'Periksa' },
-              { value: 'history', label: 'Riwayat' },
+              { value: "pending", label: "Periksa" },
+              { value: "history", label: "Riwayat" },
             ]}
           />
           <Input.Search
@@ -104,21 +110,21 @@ function ContributionQueue({
       {rows.length === 0 ? (
         <Typography.Text type="secondary">
           {q.trim()
-            ? 'Tidak ada usulan yang cocok.'
+            ? "Tidak ada usulan yang cocok."
             : decided
-              ? 'Belum ada usulan yang diputus.'
-              : 'Tidak ada usulan menunggu.'}
+              ? "Belum ada usulan yang diputus."
+              : "Tidak ada usulan menunggu."}
         </Typography.Text>
       ) : (
-        <Space direction="vertical" size={4} style={{ width: '100%' }}>
+        <Space direction="vertical" size={4} style={{ width: "100%" }}>
           {rows.map((row) => (
             <Space
               key={row.id}
               style={{
-                width: '100%',
-                justifyContent: 'space-between',
-                padding: '8px 12px',
-                border: '1px solid #f0f0f0',
+                width: "100%",
+                justifyContent: "space-between",
+                padding: "8px 12px",
+                border: "1px solid #f0f0f0",
                 borderRadius: 8,
               }}
             >
@@ -131,7 +137,7 @@ function ContributionQueue({
                   {formatDateTime(row.payload.starts_at)}
                   {row.payload.location_text
                     ? ` - ${row.payload.location_text}`
-                    : ''}
+                    : ""}
                 </Typography.Text>
               </Space>
               {!decided ? (
@@ -154,14 +160,16 @@ function ContributionQueue({
 export function EventsPage() {
   const { user } = useAuth();
   const canManage =
-    user?.role === 'admin' || user?.role === 'root' || user?.role === 'reviewer';
+    user?.role === "admin" ||
+    user?.role === "root" ||
+    user?.role === "reviewer";
   const { message } = AntdApp.useApp();
-  const [q, setQ] = useState('');
-  const [contribQ, setContribQ] = useState('');
+  const [q, setQ] = useState("");
+  const [contribQ, setContribQ] = useState("");
   const [contribDecided, setContribDecided] = useState(false);
   const [category, setCategory] = useState<string | undefined>();
   const [status, setStatus] = useState<EventStatus | undefined>();
-  const [order, setOrder] = useState<'asc' | 'desc'>('desc');
+  const [order, setOrder] = useState<"asc" | "desc">("desc");
   const list = useEventList(canManage, {
     q: q || undefined,
     category_id: category,
@@ -182,10 +190,11 @@ export function EventsPage() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [editing, setEditing] = useState<Event | null>(null);
   const [proposal, setProposal] = useState<EventContribution | null>(null);
+  const [pageTab, setPageTab] = useState<"list" | "proposals">("list");
 
   // Katalog tourist spot untuk relasi event <-> place (multi-select).
   const placeCatalog = useQuery({
-    queryKey: ['places', 'event-catalog'],
+    queryKey: ["places", "event-catalog"],
     queryFn: ({ signal }) => listPlacesRequest({ limit: 500 }, signal),
     enabled: drawerOpen && canManage,
     staleTime: 60_000,
@@ -194,72 +203,82 @@ export function EventsPage() {
   const regionName = useMemo(() => {
     const map = new Map<string, string>();
     for (const r of regions.data ?? []) map.set(r.id, r.name);
-    return (id: string | null) => (id ? (map.get(id) ?? id) : '-');
+    return (id: string | null) => (id ? (map.get(id) ?? id) : "-");
   }, [regions.data]);
 
   const columns = useMemo(
     () =>
       columnHelper.columns([
-        columnHelper.accessor('name', {
-          header: 'Nama',
+        columnHelper.accessor("name", {
+          header: "Nama",
           size: 240,
           cell: (info) => (
             <Space direction="vertical" size={0}>
               <Typography.Text strong>{info.getValue()}</Typography.Text>
-              <Typography.Text type="secondary">{info.row.original.slug}</Typography.Text>
+              <Typography.Text type="secondary">
+                {info.row.original.slug}
+              </Typography.Text>
             </Space>
           ),
         }),
-        columnHelper.accessor('startsAt', {
-          header: 'Waktu',
+        columnHelper.accessor("startsAt", {
+          header: "Waktu",
           size: 170,
           cell: (info) => (
             <Space direction="vertical" size={0}>
               <Typography.Text>
-                {info.getValue() ? formatDateTime(info.getValue()!) : '-'}
+                {info.getValue() ? formatDateTime(info.getValue()!) : "-"}
               </Typography.Text>
               <Typography.Text type="secondary">
-                s/d{' '}
+                s/d{" "}
                 {info.row.original.endsAt
                   ? formatDateTime(info.row.original.endsAt)
-                  : '-'}
+                  : "-"}
               </Typography.Text>
             </Space>
           ),
         }),
-        columnHelper.accessor('occurrenceStatus', {
-          header: 'Pelaksanaan',
+        columnHelper.accessor("occurrenceStatus", {
+          header: "Pelaksanaan",
           size: 140,
           cell: (info) => {
             const s = info.getValue();
             return <Tag color={OCCURRENCE_COLOR[s]}>{OCCURRENCE_LABEL[s]}</Tag>;
           },
         }),
-        columnHelper.accessor('category', {
-          header: 'Kategori',
+        columnHelper.accessor("category", {
+          header: "Kategori",
           size: 140,
-          cell: (info) => <Tag>{info.getValue()?.name ?? '-'}</Tag>,
+          cell: (info) => <Tag>{info.getValue()?.name ?? "-"}</Tag>,
         }),
-        columnHelper.accessor('status', {
-          header: 'Status',
+        columnHelper.accessor("status", {
+          header: "Status",
           size: 110,
           cell: (info) => {
             const s = info.getValue();
             return (
-              <Tag color={s === 'published' ? 'green' : s === 'draft' ? 'gold' : 'default'}>
+              <Tag
+                color={
+                  s === "published"
+                    ? "green"
+                    : s === "draft"
+                      ? "gold"
+                      : "default"
+                }
+              >
                 {s}
               </Tag>
             );
           },
         }),
-        columnHelper.accessor('goingCount', {
-          header: 'Berencana datang',
+        columnHelper.accessor("goingCount", {
+          header: "Berencana datang",
           size: 120,
           cell: (info) => info.getValue(),
         }),
         columnHelper.display({
-          id: 'lokasi',
-          header: 'Lokasi',
+          id: "lokasi",
+          header: "Lokasi",
           size: 200,
           cell: (info) => {
             const row = info.row.original;
@@ -274,13 +293,13 @@ export function EventsPage() {
           },
         }),
         columnHelper.display({
-          id: 'actions',
-          header: 'Aksi',
+          id: "actions",
+          header: "Aksi",
           size: 140,
-          meta: { fixed: 'right' },
+          meta: { fixed: "right" },
           cell: (info) => {
             const row = info.row.original;
-            const cancelled = row.occurrenceStatus === 'cancelled';
+            const cancelled = row.occurrenceStatus === "cancelled";
             return (
               <Space>
                 <Tooltip title="Edit">
@@ -293,14 +312,21 @@ export function EventsPage() {
                     }}
                   />
                 </Tooltip>
-                <Tooltip title={cancelled ? 'Pulihkan acara' : 'Batalkan acara'}>
+                <Tooltip
+                  title={cancelled ? "Pulihkan acara" : "Batalkan acara"}
+                >
                   <Button
                     type="link"
                     icon={<StopOutlined />}
                     onClick={async () => {
                       try {
-                        await cancelMutation.mutateAsync({ id: row.id, cancelled: !cancelled });
-                        message.success(cancelled ? 'Acara dipulihkan' : 'Acara dibatalkan');
+                        await cancelMutation.mutateAsync({
+                          id: row.id,
+                          cancelled: !cancelled,
+                        });
+                        message.success(
+                          cancelled ? "Acara dipulihkan" : "Acara dibatalkan",
+                        );
                       } catch (err) {
                         message.error(normalizeError(err).message);
                       }
@@ -313,13 +339,18 @@ export function EventsPage() {
                   onConfirm={async () => {
                     try {
                       await deleteMutation.mutateAsync(row.id);
-                      message.success('Acara dihapus');
+                      message.success("Acara dihapus");
                     } catch (err) {
                       message.error(normalizeError(err).message);
                     }
                   }}
                 >
-                  <Button type="link" danger icon={<DeleteOutlined />} aria-label="Hapus" />
+                  <Button
+                    type="link"
+                    danger
+                    icon={<DeleteOutlined />}
+                    aria-label="Hapus"
+                  />
                 </Popconfirm>
               </Space>
             );
@@ -351,93 +382,130 @@ export function EventsPage() {
         title="Acara"
         extra={
           <Space>
-            <Button icon={<ReloadOutlined />} onClick={() => list.refetch()}>
+            <Button
+              icon={<ReloadOutlined />}
+              onClick={() =>
+                void (pageTab === "proposals"
+                  ? pending.refetch()
+                  : list.refetch())
+              }
+            >
               Muat ulang
             </Button>
-            <Button
-              type="primary"
-              icon={<PlusOutlined />}
-              onClick={() => {
-                setEditing(null);
-                setDrawerOpen(true);
-              }}
-            >
-              Acara baru
-            </Button>
+            {pageTab === "list" ? (
+              <Button
+                type="primary"
+                icon={<PlusOutlined />}
+                onClick={() => {
+                  setEditing(null);
+                  setDrawerOpen(true);
+                }}
+              >
+                Acara baru
+              </Button>
+            ) : null}
           </Space>
         }
       />
 
-      <ContributionQueue
-        rows={pending.data ?? []}
-        decided={contribDecided}
-        q={contribQ}
-        onDecidedChange={setContribDecided}
-        onSearch={setContribQ}
-        onPreview={setProposal}
+      <Tabs
+        activeKey={pageTab}
+        onChange={(key) => setPageTab(key as "list" | "proposals")}
+        items={[
+          { key: "list", label: "Daftar" },
+          { key: "proposals", label: `Usulan (${pending.data?.length ?? 0})` },
+        ]}
       />
 
-      <Space style={{ marginBottom: 16 }} wrap>
-        <Input.Search
-          placeholder="Cari nama / slug"
-          allowClear
-          onSearch={setQ}
-          style={{ width: 240 }}
+      {pageTab === "proposals" ? (
+        <ContributionQueue
+          rows={pending.data ?? []}
+          decided={contribDecided}
+          q={contribQ}
+          onDecidedChange={setContribDecided}
+          onSearch={setContribQ}
+          onPreview={setProposal}
         />
-        <Select
-          allowClear
-          placeholder="Kategori"
-          style={{ width: 160 }}
-          onChange={(v) => setCategory(v)}
-          options={(categories.data ?? []).map((c) => ({ value: c.id, label: c.name }))}
-        />
-        <Select
-          allowClear
-          placeholder="Status"
-          style={{ width: 140 }}
-          onChange={(v) => setStatus(v)}
-          options={[
-            { value: 'published', label: 'Published' },
-            { value: 'draft', label: 'Draft' },
-            { value: 'archived', label: 'Archived' },
-          ]}
-        />
-        <Select
-          placeholder="Urutan"
-          style={{ width: 180 }}
-          value={order}
-          onChange={(v) => setOrder(v)}
-          options={[
-            { value: 'desc', label: 'Terbaru dulu' },
-            { value: 'asc', label: 'Paling dekat dulu' },
-          ]}
-        />
-      </Space>
+      ) : (
+        <>
+          <Space style={{ marginBottom: 16 }} wrap>
+            <Input.Search
+              placeholder="Cari nama / slug"
+              allowClear
+              onSearch={setQ}
+              style={{ width: 240 }}
+            />
+            <Select
+              allowClear
+              placeholder="Kategori"
+              style={{ width: 160 }}
+              onChange={(v) => setCategory(v)}
+              options={(categories.data ?? []).map((c) => ({
+                value: c.id,
+                label: c.name,
+              }))}
+            />
+            <Select
+              allowClear
+              placeholder="Status"
+              style={{ width: 140 }}
+              onChange={(v) => setStatus(v)}
+              options={[
+                { value: "published", label: "Published" },
+                { value: "draft", label: "Draft" },
+                { value: "archived", label: "Archived" },
+              ]}
+            />
+            <Select
+              placeholder="Urutan"
+              style={{ width: 180 }}
+              value={order}
+              onChange={(v) => setOrder(v)}
+              options={[
+                { value: "desc", label: "Terbaru dulu" },
+                { value: "asc", label: "Paling dekat dulu" },
+              ]}
+            />
+          </Space>
 
-      {list.isError ? (
-        <Alert
-          type="error"
-          showIcon
-          style={{ marginBottom: 16 }}
-          message="Gagal memuat acara"
-          description={normalizeError(list.error).message}
-        />
-      ) : null}
+          {list.isError ? (
+            <Alert
+              type="error"
+              showIcon
+              style={{ marginBottom: 16 }}
+              message="Gagal memuat acara"
+              description={normalizeError(list.error).message}
+            />
+          ) : null}
 
-      <DataTable
-        table={table}
-        rowKey={(record) => record.id}
-        loading={list.isLoading || (list.isFetching && list.items.length === 0)}
-      />
+          <DataTable
+            table={table}
+            rowKey={(record) => record.id}
+            loading={
+              list.isLoading || (list.isFetching && list.items.length === 0)
+            }
+          />
 
-      <Flex justify="center" align="center" gap={16} style={{ marginTop: 16 }}>
-        <Typography.Text type="secondary">{list.items.length} entri dimuat</Typography.Text>
-        {list.hasMore ? (
-          <Button onClick={() => list.loadMore()} loading={list.isFetchingNextPage}>
-            Muat lagi
-          </Button>
-        ) : null}
-      </Flex>
+          <Flex
+            justify="center"
+            align="center"
+            gap={16}
+            style={{ marginTop: 16 }}
+          >
+            <Typography.Text type="secondary">
+              {list.items.length} entri dimuat
+            </Typography.Text>
+            {list.hasMore ? (
+              <Button
+                onClick={() => list.loadMore()}
+                loading={list.isFetchingNextPage}
+              >
+                Muat lagi
+              </Button>
+            ) : null}
+          </Flex>
+        </>
+      )}
 
       <EventProposalDrawer
         proposal={proposal}
@@ -463,7 +531,7 @@ export function EventsPage() {
         onClose={() => setDrawerOpen(false)}
         onSaved={() => void list.refetch()}
         submit={async (values) => {
-          if ('id' in values && values.id) {
+          if ("id" in values && values.id) {
             const { id, ...body } = values;
             return updateMutation.mutateAsync({ id, ...body });
           }
