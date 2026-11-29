@@ -1,7 +1,7 @@
 /** Batas kompresi foto sebelum upload (selaras mobile photo_pick_constants). */
-export const PHOTO_UPLOAD_MAX_WIDTH = 720;
-export const PHOTO_UPLOAD_MAX_HEIGHT = 720;
-export const PHOTO_UPLOAD_QUALITY = 0.8;
+export const PHOTO_UPLOAD_MAX_WIDTH = 2048;
+export const PHOTO_UPLOAD_MAX_HEIGHT = 2048;
+export const PHOTO_UPLOAD_QUALITY = 0.92;
 
 /** Logo sponsor: cukup tajam di splash, tetap ringan. */
 export const SPONSOR_LOGO_MAX_WIDTH = 512;
@@ -38,7 +38,7 @@ async function decodeBitmap(file: File): Promise<ImageBitmap | null> {
 
 /**
  * Resize (tidak ada sisi > max) + encode.
- * - Default: WebP quality 80 (foto).
+ * - Default: WebP quality 92 (foto).
  * - `preserveAlpha: true`: PNG (logo transparan).
  * Decode gagal: throw bila preserveAlpha / throwOnDecodeFail; selain itu file asli.
  */

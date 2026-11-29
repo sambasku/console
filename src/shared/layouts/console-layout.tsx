@@ -83,11 +83,9 @@ const KAMUS_ROUTES = {
   '/contributions': { icon: <InboxOutlined />, label: 'Review' },
   '/discussions': { icon: <MessageOutlined />, label: 'Diskusi' },
   '/jinye': { icon: <MessageOutlined />, label: 'Jinye' },
-  '/jinye-reports': { icon: <WarningOutlined />, label: 'Laporan Jinye' },
   '/translations': { icon: <TranslationOutlined />, label: 'Usulan terjemahan' },
   '/word-suggestions': { icon: <EditOutlined />, label: 'Usul Edit' },
   '/lemma-merges': { icon: <MergeCellsOutlined />, label: 'Gabung kata' },
-  '/word-reports': { icon: <WarningOutlined />, label: 'Laporan Entri' },
   '/comment-blocklist': { icon: <StopOutlined />, label: 'Blocklist' },
   '/search-misses': { icon: <SearchOutlined />, label: 'Pencarian' },
   '/vote-moderation': { icon: <LikeOutlined />, label: 'Vote' },
@@ -101,7 +99,6 @@ const EKSPLORASI_ROUTES = {
   '/encyclopedia': { icon: <ReadOutlined />, label: 'Ensiklopedia' },
   '/encyclopedia/contributions': { icon: <InboxOutlined />, label: 'Usulan ensiklopedia' },
   '/encyclopedia/categories': { icon: <TagsOutlined />, label: 'Kategori ensiklopedia' },
-  '/encyclopedia/reports': { icon: <WarningOutlined />, label: 'Laporan ensiklopedia' },
   '/place-categories': { icon: <TagsOutlined />, label: 'Kategori tempat' },
   '/regions': { icon: <CompassOutlined />, label: 'Wilayah' },
   '/places': { icon: <EnvironmentOutlined />, label: 'Wisata' },
@@ -110,22 +107,26 @@ const EKSPLORASI_ROUTES = {
   '/layanan': { icon: <PhoneOutlined />, label: 'Layanan Publik' },
   '/layanan/kategori': { icon: <AppstoreOutlined />, label: 'Kategori layanan' },
   '/karya': { icon: <PlayCircleOutlined />, label: 'Karya' },
+  '/pantun': { icon: <ReadOutlined />, label: 'Pantun' },
   '/baleho': { icon: <AppstoreOutlined />, label: 'Baleho' },
   '/leaderboard': { icon: <TrophyOutlined />, label: 'Papan peringkat' },
   '/usaha-categories': { icon: <AppstoreOutlined />, label: 'Kategori usaha' },
   '/usaha-claims': { icon: <KeyOutlined />, label: 'Klaim usaha' },
-  '/usaha-reports': { icon: <WarningOutlined />, label: 'Laporan usaha' },
   '/culinary': { icon: <CoffeeOutlined />, label: 'Kuliner' },
   '/community': { icon: <TeamOutlined />, label: 'Komunitas' },
   '/culinary-categories': { icon: <AppstoreOutlined />, label: 'Kategori kuliner' },
   '/culinary-claims': { icon: <KeyOutlined />, label: 'Klaim kuliner' },
-  '/culinary-reports': { icon: <WarningOutlined />, label: 'Laporan kuliner' },
 } as const;
 
-/** Leaf routes di bawah grup Permainan. */
-const PERMAINAN_ROUTES = {
-  '/pantun': { icon: <ReadOutlined />, label: 'Pantun' },
-  '/pantun-reports': { icon: <WarningOutlined />, label: 'Laporan pantun' },
+/** Leaf routes di bawah grup Laporan - semua antrean laporan terpusat. */
+const LAPORAN_ROUTES = {
+  '/word-reports': { icon: <WarningOutlined />, label: 'Entri' },
+  '/jinye-reports': { icon: <WarningOutlined />, label: 'Jinye' },
+  '/encyclopedia/reports': { icon: <WarningOutlined />, label: 'Ensiklopedia' },
+  '/usaha-reports': { icon: <WarningOutlined />, label: 'Usaha' },
+  '/culinary-reports': { icon: <WarningOutlined />, label: 'Kuliner' },
+  '/pantun-reports': { icon: <WarningOutlined />, label: 'Pantun' },
+  '/bug-reports': { icon: <FlagOutlined />, label: 'Masalah' },
 } as const;
 
 /** Leaf routes di bawah grup Notifikasi. */
@@ -148,7 +149,7 @@ const SYSTEM_ROUTES = {
 type AnalyticsRoute = keyof typeof ANALYTICS_ROUTES;
 type KamusRoute = keyof typeof KAMUS_ROUTES;
 type EksplorasiRoute = keyof typeof EKSPLORASI_ROUTES;
-type PermainanRoute = keyof typeof PERMAINAN_ROUTES;
+type LaporanRoute = keyof typeof LAPORAN_ROUTES;
 type NotificationRoute = keyof typeof NOTIFICATION_ROUTES;
 type SystemRoute = keyof typeof SYSTEM_ROUTES;
 type TopRoute =
@@ -161,7 +162,6 @@ type TopRoute =
   | '/sponsorships'
   | '/cashflow'
   | '/audit-logs'
-  | '/bug-reports'
   | '/verifier-applications'
   | '/legal'
   | '/oauth';
@@ -169,7 +169,7 @@ type MenuRoute =
   | AnalyticsRoute
   | KamusRoute
   | EksplorasiRoute
-  | PermainanRoute
+  | LaporanRoute
   | NotificationRoute
   | SystemRoute
   | TopRoute;
@@ -177,7 +177,7 @@ type MenuRoute =
 const ANALYTICS_GROUP_KEY = 'analitik';
 const KAMUS_GROUP_KEY = 'kamus';
 const EKSPLORASI_GROUP_KEY = 'eksplorasi';
-const PERMAINAN_GROUP_KEY = 'permainan';
+const LAPORAN_GROUP_KEY = 'laporan';
 const NOTIFICATION_GROUP_KEY = 'notifikasi';
 const SYSTEM_GROUP_KEY = 'system';
 
@@ -188,18 +188,18 @@ const BREADCRUMB_LABELS: Record<string, string> = {
   contributions: 'Review',
   'discussions': 'Ruang Diskusi',
   jinye: 'Jinye',
-  'jinye-reports': 'Laporan Jinye',
+  'jinye-reports': 'Jinye',
   translations: 'Usulan terjemahan',
   'word-suggestions': 'Usul Edit',
   'lemma-merges': 'Gabung kata',
-  'word-reports': 'Laporan Entri',
+  'word-reports': 'Entri',
   comments: 'Komentar',
   'comment-blocklist': 'Blocklist',
   'chat-moderation': 'Chat terhapus',
   'search-misses': 'Pencarian',
   'vote-moderation': 'Vote',
   'audit-logs': 'Audit Log',
-  'bug-reports': 'Laporan Masalah',
+  'bug-reports': 'Masalah',
   users: 'Pengguna',
   abuse: 'Abuse',
   'verifier-applications': 'Pengajuan verifikator',
@@ -217,7 +217,7 @@ const BREADCRUMB_LABELS: Record<string, string> = {
   events: 'Acara',
   'usaha-categories': 'Kategori usaha',
   'usaha-claims': 'Klaim usaha',
-  'usaha-reports': 'Laporan usaha',
+  'usaha-reports': 'Usaha',
   usaha: 'Usaha',
   layanan: 'Layanan Publik',
   kategori: 'Kategori layanan',
@@ -225,9 +225,9 @@ const BREADCRUMB_LABELS: Record<string, string> = {
   culinary: 'Kuliner',
   'culinary-categories': 'Kategori kuliner',
   'culinary-claims': 'Klaim kuliner',
-  'culinary-reports': 'Laporan kuliner',
+  'culinary-reports': 'Kuliner',
   pantun: 'Pantun',
-  'pantun-reports': 'Laporan pantun',
+  'pantun-reports': 'Pantun',
   profile: 'Profil',
   legal: 'Legal',
   oauth: 'OAuth',
@@ -254,9 +254,10 @@ function groupKeyForPath(pathname: string): string | null {
   ) {
     return ANALYTICS_GROUP_KEY;
   }
+  // Laporan dulu: /encyclopedia/reports jangan tertelan grup Eksplorasi.
+  if (pathname in LAPORAN_ROUTES || top in LAPORAN_ROUTES) return LAPORAN_GROUP_KEY;
   if (top in KAMUS_ROUTES) return KAMUS_GROUP_KEY;
-  if (top in EKSPLORASI_ROUTES) return EKSPLORASI_GROUP_KEY;
-  if (top in PERMAINAN_ROUTES) return PERMAINAN_GROUP_KEY;
+  if (pathname in EKSPLORASI_ROUTES || top in EKSPLORASI_ROUTES) return EKSPLORASI_GROUP_KEY;
   if (top in NOTIFICATION_ROUTES) return NOTIFICATION_GROUP_KEY;
   if (pathname.startsWith('/system')) return SYSTEM_GROUP_KEY;
   return null;
@@ -287,18 +288,29 @@ export function ConsoleLayout() {
 
     const kamusChildren = (Object.entries(KAMUS_ROUTES) as [KamusRoute, (typeof KAMUS_ROUTES)[KamusRoute]][])
       .filter(([key]) =>
-        key === '/word-reports' || key === '/discussions'
+        key === '/discussions'
           ? canModerateContent || user?.role === 'editor'
           : key === '/vote-moderation' ||
               key === '/word-suggestions' ||
               key === '/lemma-merges' ||
               key === '/jinye' ||
-              key === '/jinye-reports' ||
               key === '/translations'
             ? canModerateContent
             : key === '/comment-blocklist'
               ? canManageUsers
               : true,
+      )
+      .map(([key, { icon, label }]) => ({ key, icon, label }));
+
+    const laporanChildren = (
+      Object.entries(LAPORAN_ROUTES) as [LaporanRoute, (typeof LAPORAN_ROUTES)[LaporanRoute]][]
+    )
+      .filter(([key]) =>
+        key === '/bug-reports'
+          ? canManageUsers
+          : key === '/word-reports'
+            ? canModerateContent || user?.role === 'editor'
+            : canModerateContent,
       )
       .map(([key, { icon, label }]) => ({ key, icon, label }));
 
@@ -350,16 +362,13 @@ export function ConsoleLayout() {
           )
           .map(([key, { icon, label }]) => ({ key, icon, label })),
       });
+    }
+    if (laporanChildren.length > 0) {
       items.push({
-        key: PERMAINAN_GROUP_KEY,
-        icon: <PlayCircleOutlined />,
-        label: 'Permainan',
-        children: (
-          Object.entries(PERMAINAN_ROUTES) as [
-            PermainanRoute,
-            (typeof PERMAINAN_ROUTES)[PermainanRoute],
-          ][]
-        ).map(([key, { icon, label }]) => ({ key, icon, label })),
+        key: LAPORAN_GROUP_KEY,
+        icon: <WarningOutlined />,
+        label: 'Laporan',
+        children: laporanChildren,
       });
     }
     // Pencapaian: katalog border/badge/stiker reward + evaluasi otomatis (root menu).
@@ -391,7 +400,6 @@ export function ConsoleLayout() {
           ][]
         ).map(([key, { icon, label }]) => ({ key, icon, label })),
       });
-      items.push({ key: '/bug-reports', icon: <FlagOutlined />, label: 'Laporan Masalah' });
       items.push({ key: '/legal', icon: <FileProtectOutlined />, label: 'Legal' });
       items.push({ key: '/oauth', icon: <ApiOutlined />, label: 'OAuth' });
       items.push({
@@ -412,13 +420,13 @@ export function ConsoleLayout() {
     const label = BREADCRUMB_LABELS[segments[0]] ?? 'Halaman';
     const inNotificationGroup = groupKeyForPath(pathname) === NOTIFICATION_GROUP_KEY;
     const inEksplorasiGroup = groupKeyForPath(pathname) === EKSPLORASI_GROUP_KEY;
-    const inPermainanGroup = groupKeyForPath(pathname) === PERMAINAN_GROUP_KEY;
+    const inLaporanGroup = groupKeyForPath(pathname) === LAPORAN_GROUP_KEY;
     const inSystemGroup = groupKeyForPath(pathname) === SYSTEM_GROUP_KEY;
     const items = [
       { title: 'Konsol' },
       ...(inNotificationGroup ? [{ title: 'Notifikasi' }] : []),
       ...(inEksplorasiGroup ? [{ title: 'Eksplorasi' }] : []),
-      ...(inPermainanGroup ? [{ title: 'Permainan' }] : []),
+      ...(inLaporanGroup ? [{ title: 'Laporan' }] : []),
       ...(inSystemGroup
         ? [
             { title: 'System' },
@@ -471,13 +479,14 @@ export function ConsoleLayout() {
   }, [isLoggedIn, navigate]);
 
   const currentMenuKey =
+    pathname in ANALYTICS_ROUTES ||
+    pathname in KAMUS_ROUTES ||
+    pathname in EKSPLORASI_ROUTES ||
+    pathname in LAPORAN_ROUTES ||
+    pathname in NOTIFICATION_ROUTES ||
+    pathname in SYSTEM_ROUTES ||
     pathname.startsWith('/system/') ||
-    pathname.startsWith('/dashboard/') ||
-    pathname === '/places/views' ||
-    pathname === '/words/views' ||
-    pathname === '/usaha/views' ||
-    pathname === '/culinary/views' ||
-    pathname === '/encyclopedia/views'
+    pathname.startsWith('/dashboard/')
       ? pathname
       : topPath(pathname) === '/'
         ? '/dashboard'
