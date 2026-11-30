@@ -1,5 +1,7 @@
 // Tipe wire dari /api/v1/admin/cashflow (snake_case, sama dengan API).
 
+import dayjs, { type Dayjs } from 'dayjs';
+
 export type CashTipe = 'masuk' | 'keluar';
 export type RekeningJenis = 'bank' | 'tunai' | 'dompet';
 export type KewajibanRecurrence = 'sekali' | 'bulanan' | 'tahunan';
@@ -177,3 +179,8 @@ export const rupiahInputFormatter = (value: number | string | undefined): string
 
 export const rupiahInputParser = (value: string | undefined): number =>
   Number((value ?? '').replace(/\./g, '')) || 0;
+
+/** Tanggal kejadian: blok hari setelah hari ini. Mundur (backdate) tetap boleh. */
+export function disableTanggalDepan(current: Dayjs): boolean {
+  return current.isAfter(dayjs(), 'day');
+}

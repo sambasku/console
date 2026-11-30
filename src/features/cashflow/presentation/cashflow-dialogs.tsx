@@ -6,6 +6,7 @@ import { newIdempotencyKey } from '../infrastructure/cashflow-api';
 import {
   REKENING_JENIS_LABEL,
   RECURRENCE_LABEL,
+  disableTanggalDepan,
   formatRupiah,
   rupiahInputFormatter,
   rupiahInputParser,
@@ -184,8 +185,13 @@ export function RefundDialog({ source, rekening, onClose }: RefundDialogProps) {
         <Form.Item name="nominal" label="Nominal refund" rules={[{ required: true, message: 'Nominal wajib diisi ya' }]}>
           {nominalField}
         </Form.Item>
-        <Form.Item name="tanggal" label="Tanggal" rules={[{ required: true, message: 'Tanggal wajib diisi' }]}>
-          <DatePicker style={{ width: '100%' }} format="D MMM YYYY" />
+        <Form.Item
+          name="tanggal"
+          label="Tanggal kejadian"
+          extra="Hari uang benar-benar masuk/keluar. Boleh mundur. Waktu dicatat otomatis."
+          rules={[{ required: true, message: 'Tanggal wajib diisi' }]}
+        >
+          <DatePicker style={{ width: '100%' }} format="D MMM YYYY" disabledDate={disableTanggalDepan} />
         </Form.Item>
         <Form.Item name="catatan" label="Catatan (opsional)">
           <Input placeholder="Mis. Donatur minta dikembalikan" />
@@ -250,8 +256,13 @@ export function ReimburseDialog({ loan, rekening, onClose }: ReimburseDialogProp
         <Form.Item name="nominal" label="Nominal" rules={[{ required: true, message: 'Nominal wajib diisi ya' }]}>
           {nominalField}
         </Form.Item>
-        <Form.Item name="tanggal" label="Tanggal" rules={[{ required: true, message: 'Tanggal wajib diisi' }]}>
-          <DatePicker style={{ width: '100%' }} format="D MMM YYYY" />
+        <Form.Item
+          name="tanggal"
+          label="Tanggal kejadian"
+          extra="Hari uang benar-benar masuk/keluar. Boleh mundur. Waktu dicatat otomatis."
+          rules={[{ required: true, message: 'Tanggal wajib diisi' }]}
+        >
+          <DatePicker style={{ width: '100%' }} format="D MMM YYYY" disabledDate={disableTanggalDepan} />
         </Form.Item>
         <Form.Item name="catatan" label="Catatan (opsional)">
           <Input />
@@ -317,8 +328,13 @@ export function BayarKewajibanDialog({ item, rekening, onClose }: BayarDialogPro
         <Form.Item name="nominal" label="Nominal" rules={[{ required: true, message: 'Nominal wajib diisi ya' }]}>
           {nominalField}
         </Form.Item>
-        <Form.Item name="tanggal" label="Tanggal" rules={[{ required: true, message: 'Tanggal wajib diisi' }]}>
-          <DatePicker style={{ width: '100%' }} format="D MMM YYYY" />
+        <Form.Item
+          name="tanggal"
+          label="Tanggal kejadian"
+          extra="Hari uang benar-benar masuk/keluar. Boleh mundur. Waktu dicatat otomatis."
+          rules={[{ required: true, message: 'Tanggal wajib diisi' }]}
+        >
+          <DatePicker style={{ width: '100%' }} format="D MMM YYYY" disabledDate={disableTanggalDepan} />
         </Form.Item>
         <Form.Item name="catatan" label="Catatan (opsional)">
           <Input />
@@ -546,8 +562,13 @@ export function TransferDialog({ rekening, onClose }: DialogProps & { rekening: 
             message={`Saldo ${namaMap.get(dari!)} ${formatRupiah(saldoDari)}, kurang ${formatRupiah(nominal - saldoDari)}. Kurangi nominal atau pilih rekening asal lain.`}
           />
         ) : null}
-        <Form.Item name="tanggal" label="Tanggal" rules={[{ required: true, message: 'Tanggal wajib diisi' }]}>
-          <DatePicker style={{ width: '100%' }} format="D MMM YYYY" />
+        <Form.Item
+          name="tanggal"
+          label="Tanggal kejadian"
+          extra="Hari uang benar-benar masuk/keluar. Boleh mundur. Waktu dicatat otomatis."
+          rules={[{ required: true, message: 'Tanggal wajib diisi' }]}
+        >
+          <DatePicker style={{ width: '100%' }} format="D MMM YYYY" disabledDate={disableTanggalDepan} />
         </Form.Item>
         <Form.Item name="catatan" label="Catatan (opsional)">
           <Input />
@@ -595,8 +616,13 @@ export function RekonsiliasiDialog({ rekening, onClose }: DialogProps & { rekeni
         <Form.Item name="rekening_id" label="Rekening" rules={[{ required: true, message: 'Pilih rekeningnya dulu ya' }]}>
           <Select options={rekeningOptions(rekening)} />
         </Form.Item>
-        <Form.Item name="tanggal" label="Per tanggal" rules={[{ required: true, message: 'Tanggal wajib diisi' }]}>
-          <DatePicker style={{ width: '100%' }} format="D MMM YYYY" />
+        <Form.Item
+          name="tanggal"
+          label="Per tanggal"
+          extra="Saldo ledger dihitung sampai tanggal ini. Tidak boleh masa depan."
+          rules={[{ required: true, message: 'Tanggal wajib diisi' }]}
+        >
+          <DatePicker style={{ width: '100%' }} format="D MMM YYYY" disabledDate={disableTanggalDepan} />
         </Form.Item>
         <Form.Item name="saldo_bank" label="Saldo di rekening bank" rules={[{ required: true, message: 'Isi saldo dari mutasi bank' }]}>
           <InputNumber precision={0} style={{ width: '100%' }} formatter={rupiahInputFormatter} parser={rupiahInputParser} />
