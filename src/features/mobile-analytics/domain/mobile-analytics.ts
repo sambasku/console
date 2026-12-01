@@ -21,6 +21,7 @@ export interface MobileTotals {
   sessions: number;
   event_count: number;
   engagement_rate: number;
+  avg_session_duration_sec: number;
 }
 
 export interface MobileTrendPoint {

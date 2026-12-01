@@ -13,6 +13,13 @@ import {
   type MobileSection,
 } from '@/features/mobile-analytics/domain/mobile-analytics';
 import { MobileTab } from '@/features/mobile-analytics/presentation/mobile-tab';
+import {
+  APP_ENGAGEMENT_SECTION_LABELS,
+  APP_ENGAGEMENT_SECTIONS,
+  type AppEngagementSection,
+} from '@/features/app-engagement/domain/app-engagement-tabs';
+import { InternalStatsTab, daysFromTrafficRange } from '@/features/app-engagement/presentation/internal-stats-tab';
+import { TopUsersTab } from '@/features/app-engagement/presentation/top-users-tab';
 import { FCM_SECTION_LABELS, FCM_SECTIONS, type FcmSection, type RangePreset } from '../domain/fcm-analytics';
 import { DeliveryTab } from './components/delivery-tab';
 import { EngagementTab } from './components/engagement-tab';
@@ -22,8 +29,8 @@ const routeApi = getRouteApi('/console-layout/dashboard/mobile');
 /** Batas rentang custom - selaras validasi API. */
 const MAX_CUSTOM_DAYS = 366;
 
-const ALL_TABS = [...MOBILE_SECTIONS, ...FCM_SECTIONS] as const;
-type NotificationsTab = MobileSection | FcmSection;
+const ALL_TABS = [...MOBILE_SECTIONS, ...APP_ENGAGEMENT_SECTIONS, ...FCM_SECTIONS] as const;
+type NotificationsTab = MobileSection | AppEngagementSection | FcmSection;
 
 export interface NotificationsSearch {
   tab: NotificationsTab;
@@ -52,7 +59,10 @@ export function NotificationsPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const isFetching =
-    useIsFetching({ queryKey: ['fcm-analytics'] }) + useIsFetching({ queryKey: ['mobile-analytics'] }) > 0;
+    useIsFetching({ queryKey: ['fcm-analytics'] }) +
+      useIsFetching({ queryKey: ['mobile-analytics'] }) +
+      useIsFetching({ queryKey: ['app-engagement'] }) >
+    0;
   const { user } = useAuth();
   const [customOpen, setCustomOpen] = useState(search.range === 'custom');
 
@@ -93,7 +103,7 @@ export function NotificationsPage() {
     <div className="dashboard">
       <PageHeader
         title="Trafik Mobile"
-        subtitle="Analitik aplikasi mobile SambasKu: event, layar, audiens, dan notifikasi push."
+        subtitle="GA4 mobile, data sesi internal (WIB), ranking user login, dan notifikasi push."
         extra={
           <Button
             icon={<ReloadOutlined />}
@@ -101,6 +111,7 @@ export function NotificationsPage() {
             onClick={() => {
               void queryClient.invalidateQueries({ queryKey: ['fcm-analytics'] });
               void queryClient.invalidateQueries({ queryKey: ['mobile-analytics'] });
+              void queryClient.invalidateQueries({ queryKey: ['app-engagement'] });
             }}
           >
             Muat ulang
@@ -134,6 +145,10 @@ export function NotificationsPage() {
         onChange={(tab) => setSearch({ ...search, tab: tab as NotificationsSearch['tab'] })}
         items={[
           ...MOBILE_SECTIONS.map((s) => ({ key: s, label: MOBILE_SECTION_LABELS[s] })),
+          ...APP_ENGAGEMENT_SECTIONS.map((s) => ({
+            key: s,
+            label: APP_ENGAGEMENT_SECTION_LABELS[s],
+          })),
           ...FCM_SECTIONS.map((s) => ({ key: s, label: FCM_SECTION_LABELS[s] })),
         ]}
         className="traffic__tabs"
@@ -141,6 +156,16 @@ export function NotificationsPage() {
 
       {MOBILE_SECTIONS.includes(search.tab as MobileSection) ? (
         <MobileTab section={search.tab as MobileSection} query={query} />
+      ) : null}
+      {APP_ENGAGEMENT_SECTIONS.includes(search.tab as AppEngagementSection) ? (
+        (() => {
+          const days = daysFromTrafficRange(search.range, search.start, search.end);
+          return search.tab === 'internal' ? (
+            <InternalStatsTab days={days} />
+          ) : (
+            <TopUsersTab days={days} />
+          );
+        })()
       ) : null}
       {search.tab === 'delivery' ? <DeliveryTab query={query} /> : null}
       {search.tab === 'engagement' ? <EngagementTab query={query} /> : null}
