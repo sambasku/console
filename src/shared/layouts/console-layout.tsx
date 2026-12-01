@@ -89,6 +89,7 @@ const KAMUS_ROUTES = {
   '/comment-blocklist': { icon: <StopOutlined />, label: 'Blocklist' },
   '/search-misses': { icon: <SearchOutlined />, label: 'Pencarian' },
   '/vote-moderation': { icon: <LikeOutlined />, label: 'Vote' },
+  '/periksa-kata-stats': { icon: <LikeOutlined />, label: 'Periksa Kata' },
   '/categories': { icon: <BookOutlined />, label: 'Kategori' },
   // PRD relasi-lemma: kelompok makna (lema bermakna sama/berdekatan).
   '/word-groups': { icon: <TeamOutlined />, label: 'Kelompok makna' },
@@ -198,6 +199,7 @@ const BREADCRUMB_LABELS: Record<string, string> = {
   'chat-moderation': 'Moderasi chat',
   'search-misses': 'Pencarian',
   'vote-moderation': 'Vote',
+  'periksa-kata-stats': 'Periksa Kata',
   'audit-logs': 'Audit Log',
   'bug-reports': 'Masalah',
   users: 'Pengguna',
@@ -291,6 +293,7 @@ export function ConsoleLayout() {
         key === '/discussions'
           ? canModerateContent || user?.role === 'editor'
           : key === '/vote-moderation' ||
+              key === '/periksa-kata-stats' ||
               key === '/word-suggestions' ||
               key === '/lemma-merges' ||
               key === '/jinye' ||

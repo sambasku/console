@@ -23,6 +23,7 @@ import { CommentBlocklistPage } from '@/features/comment-blocklist/presentation/
 import { ChatModerationPage } from '@/features/chat-moderation/presentation/chat-moderation-page';
 import { SearchMissesPage } from '@/features/search-miss/presentation/search-misses-page';
 import { VoteModerationPage } from '@/features/vote-moderation/presentation/vote-moderation-page';
+import { PeriksaKataStatsPage } from '@/features/periksa-kata-stats/presentation/periksa-kata-stats-page';
 import { WordSuggestionsPage } from '@/features/word-suggestions/presentation/word-suggestions-page';
 import { WordSuggestionDetailPage } from '@/features/word-suggestions/presentation/word-suggestion-detail-page';
 import { LemmaMergesPage } from '@/features/lemma-merges/presentation/lemma-merges-page';
@@ -278,6 +279,12 @@ const voteModerationRoute = createRoute({
   getParentRoute: () => consoleLayoutRoute,
   path: '/vote-moderation',
   component: VoteModerationPage,
+});
+
+const periksaKataStatsRoute = createRoute({
+  getParentRoute: () => consoleLayoutRoute,
+  path: '/periksa-kata-stats',
+  component: PeriksaKataStatsPage,
 });
 
 const wordSuggestionsRoute = createRoute({
@@ -749,6 +756,7 @@ const routeTree = rootRoute.addChildren([
     chatModerationRoute,
     searchMissesRoute,
     voteModerationRoute,
+    periksaKataStatsRoute,
     wordSuggestionsRoute,
     wordSuggestionDetailRoute,
     lemmaMergesRoute,
