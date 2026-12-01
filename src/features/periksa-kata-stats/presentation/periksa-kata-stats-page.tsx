@@ -42,7 +42,7 @@ export function PeriksaKataStatsPage() {
     <div>
       <PageHeader
         title="Periksa Kata"
-        subTitle="Ringkasan Voting Warga - unit utama adalah makna, bukan lemma."
+        subtitle="Ringkasan Voting Warga - unit utama adalah makna, bukan lemma."
         extra={
           <Flex gap={8} wrap align="center">
             <Segmented
