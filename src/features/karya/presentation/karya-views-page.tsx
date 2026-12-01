@@ -67,6 +67,18 @@ export function KaryaViewsPage() {
           value: kpis.activeKarya > 0 ? kpis.avgViews.toLocaleString('id-ID') : '-',
           meta: 'View per karya',
         },
+        {
+          key: 'listen',
+          label: 'Tap Dengarkan',
+          value: kpis.totalListenTaps.toLocaleString('id-ID'),
+          meta: 'Pembuka unik CTA musik (per hari)',
+        },
+        {
+          key: 'watch',
+          label: 'Tap Tonton',
+          value: kpis.totalWatchTaps.toLocaleString('id-ID'),
+          meta: 'Pembuka unik CTA film (per hari)',
+        },
       ]
     : [];
 
@@ -74,7 +86,7 @@ export function KaryaViewsPage() {
     <div className="dashboard">
       <PageHeader
         title="Analitik Karya"
-        subtitle="Pembaca unik harian halaman detail karya di mobile - 1 orang dihitung sekali per hari walau refresh berkali-kali."
+        subtitle="Dua metrik terpisah: pembaca unik halaman detail, dan pembuka unik tap tautan Dengarkan/Tonton (per jenis per hari WIB di mobile)."
         extra={
           <Space>
             <Segmented
@@ -109,7 +121,7 @@ export function KaryaViewsPage() {
 
       {report.isPending && !data ? (
         <div className="dashboard__kpi dashboard__kpi--skeleton">
-          {Array.from({ length: 4 }, (_, i) => (
+          {Array.from({ length: 6 }, (_, i) => (
             <Skeleton.Input key={i} active block style={{ height: 88 }} />
           ))}
         </div>
@@ -175,7 +187,14 @@ export function KaryaViewsPage() {
                       </Tag>
                     </div>
                     <span className="dashboard__misses-hits">
-                      {item.views.toLocaleString('id-ID')}×
+                      {item.views.toLocaleString('id-ID')}× lihat ·{' '}
+                      {item.kind === 'music'
+                        ? item.accessListen > 0
+                          ? `${item.accessListen.toLocaleString('id-ID')}× dengar`
+                          : '–'
+                        : item.accessWatch > 0
+                          ? `${item.accessWatch.toLocaleString('id-ID')}× tonton`
+                          : '–'}
                     </span>
                   </li>
                 ))}
