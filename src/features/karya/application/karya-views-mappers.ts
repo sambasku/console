@@ -23,10 +23,14 @@ export interface KaryaViewsKpis {
   topViews: number;
   activeKarya: number;
   avgViews: number;
+  totalListenTaps: number;
+  totalWatchTaps: number;
 }
 
 export function toKaryaViewsKpis(report: KaryaViewsReport): KaryaViewsKpis {
   const total = report.items.reduce((s, i) => s + i.views, 0);
+  const totalListenTaps = report.items.reduce((s, i) => s + i.accessListen, 0);
+  const totalWatchTaps = report.items.reduce((s, i) => s + i.accessWatch, 0);
   const top = report.items[0];
   return {
     totalViews: total,
@@ -34,5 +38,7 @@ export function toKaryaViewsKpis(report: KaryaViewsReport): KaryaViewsKpis {
     topViews: top?.views ?? 0,
     activeKarya: report.items.length,
     avgViews: report.items.length > 0 ? Math.round(total / report.items.length) : 0,
+    totalListenTaps,
+    totalWatchTaps,
   };
 }

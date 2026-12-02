@@ -53,11 +53,13 @@ export const PROVIDER_LABELS: Record<string, string> = {
   google: 'Google',
   facebook: 'Facebook',
   github: 'GitHub',
+  apple: 'Apple',
 };
 export const PROVIDER_TAG_COLOR: Record<string, string> = {
   google: 'blue',
   facebook: 'geekblue',
   github: 'purple',
+  apple: 'cyan',
 };
 
 export const CHANGEABLE_ROLES: Exclude<AdminUserRole, 'root'>[] = [

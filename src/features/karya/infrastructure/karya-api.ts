@@ -180,6 +180,10 @@ export interface KaryaViewsReport {
     kind: string;
     views: number;
     lastViewed: string | null;
+    accessListen: number;
+    accessWatch: number;
+    accessTrailer: number;
+    accessOther: number;
   }>;
 }
 
@@ -192,6 +196,10 @@ type KaryaViewsReportWire = {
     kind: string;
     views: number;
     last_viewed: string | null;
+    access_listen: number;
+    access_watch: number;
+    access_trailer: number;
+    access_other: number;
   }>;
 };
 
@@ -213,6 +221,10 @@ export async function getKaryaViewsReportRequest(
       kind: i.kind,
       views: i.views,
       lastViewed: i.last_viewed,
+      accessListen: i.access_listen,
+      accessWatch: i.access_watch,
+      accessTrailer: i.access_trailer,
+      accessOther: i.access_other,
     })),
   };
 }

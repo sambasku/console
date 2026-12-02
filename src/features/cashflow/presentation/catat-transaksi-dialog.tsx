@@ -6,6 +6,7 @@ import { normalizeError } from '@/shared/api/error';
 import { newIdempotencyKey } from '../infrastructure/cashflow-api';
 import {
   KODE_KATEGORI_JASA,
+  disableTanggalDepan,
   formatRupiah,
   rupiahInputFormatter,
   rupiahInputParser,
@@ -193,11 +194,12 @@ export function CatatTransaksiDialog({ mode, onClose }: CatatTransaksiDialogProp
           </Form.Item>
           <Form.Item
             name="tanggal"
-            label="Tanggal"
+            label="Tanggal kejadian"
+            extra="Hari uang benar-benar masuk/keluar. Boleh mundur. Waktu dicatat otomatis."
             rules={[{ required: true, message: 'Tanggal wajib diisi' }]}
             style={{ flex: '1 1 180px' }}
           >
-            <DatePicker style={{ width: '100%' }} format="D MMM YYYY" />
+            <DatePicker style={{ width: '100%' }} format="D MMM YYYY" disabledDate={disableTanggalDepan} />
           </Form.Item>
         </Flex>
 
