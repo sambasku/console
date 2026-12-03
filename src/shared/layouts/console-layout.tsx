@@ -99,7 +99,6 @@ const KAMUS_ROUTES = {
 /** Leaf routes di bawah grup Eksplorasi. */
 const EKSPLORASI_ROUTES = {
   '/encyclopedia': { icon: <ReadOutlined />, label: 'Ensiklopedia' },
-  '/encyclopedia/contributions': { icon: <InboxOutlined />, label: 'Usulan ensiklopedia' },
   '/encyclopedia/categories': { icon: <TagsOutlined />, label: 'Kategori ensiklopedia' },
   '/place-categories': { icon: <TagsOutlined />, label: 'Kategori tempat' },
   '/regions': { icon: <CompassOutlined />, label: 'Wilayah' },

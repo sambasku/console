@@ -79,7 +79,6 @@ import { TranslationsPage } from '@/features/translations/presentation/translati
 import { CulinaryCategoriesPage } from '@/features/culinary/presentation/culinary-categories-page';
 import { EncyclopediaPage } from '@/features/encyclopedia/presentation/encyclopedia-page';
 import { EncyclopediaViewsPage } from '@/features/encyclopedia/presentation/encyclopedia-views-page';
-import { EncyclopediaContributionsPage } from '@/features/encyclopedia/presentation/encyclopedia-contributions-page';
 import { EncyclopediaCategoriesPage } from '@/features/encyclopedia/presentation/encyclopedia-categories-page';
 import { EncyclopediaReportsPage } from '@/features/encyclopedia/presentation/encyclopedia-reports-page';
 import { RegionsPage } from '@/features/regions/presentation/regions-page';
@@ -642,7 +641,9 @@ const encyclopediaViewsRoute = createRoute({
 const encyclopediaContributionsRoute = createRoute({
   getParentRoute: () => consoleLayoutRoute,
   path: '/encyclopedia/contributions',
-  component: EncyclopediaContributionsPage,
+  beforeLoad: () => {
+    throw redirect({ to: '/encyclopedia' });
+  },
 });
 
 const encyclopediaCategoriesRoute = createRoute({

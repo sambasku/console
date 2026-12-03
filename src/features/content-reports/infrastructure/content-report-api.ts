@@ -11,6 +11,7 @@ export type ContentReportTarget =
   | 'usaha_comment'
   | 'cuisine_comment'
   | 'photo_comment'
+  | 'article_comment'
   | 'discussion'
   | 'chat_message'
   | 'user'
@@ -141,6 +142,7 @@ export const CONTENT_REPORT_TARGET_LABEL: Record<ContentReportTarget, string> = 
   usaha_comment: 'Komentar usaha',
   cuisine_comment: 'Komentar kuliner',
   photo_comment: 'Komentar foto',
+  article_comment: 'Komentar artikel',
   discussion: 'Diskusi',
   chat_message: 'Pesan chat',
   user: 'Profil',
