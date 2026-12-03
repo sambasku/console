@@ -74,6 +74,7 @@ import { PantunModerationPage } from '@/features/pantun/presentation/pantun-mode
 import { PantunReportsPage } from '@/features/pantun-reports/presentation/pantun-reports-page';
 import { JinyeModerationPage } from '@/features/jinye/presentation/jinye-moderation-page';
 import { JinyeReportsPage } from '@/features/jinye-reports/presentation/jinye-reports-page';
+import { ContentReportsPage } from '@/features/content-reports/presentation/content-reports-page';
 import { TranslationsPage } from '@/features/translations/presentation/translations-page';
 import { CulinaryCategoriesPage } from '@/features/culinary/presentation/culinary-categories-page';
 import { EncyclopediaPage } from '@/features/encyclopedia/presentation/encyclopedia-page';
@@ -608,6 +609,12 @@ const jinyeReportsRoute = createRoute({
   component: JinyeReportsPage,
 });
 
+const contentReportsRoute = createRoute({
+  getParentRoute: () => consoleLayoutRoute,
+  path: '/content-reports',
+  component: ContentReportsPage,
+});
+
 const translationsRoute = createRoute({
   getParentRoute: () => consoleLayoutRoute,
   path: '/translations',
@@ -807,6 +814,7 @@ const routeTree = rootRoute.addChildren([
   pantunReportsRoute,
   jinyeModerationRoute,
   jinyeReportsRoute,
+  contentReportsRoute,
   translationsRoute,
     placeCategoriesRoute,
     encyclopediaRoute,

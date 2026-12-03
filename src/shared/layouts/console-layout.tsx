@@ -50,7 +50,7 @@ UserOutlined,
   MailOutlined,
   WalletOutlined,
 } from '@ant-design/icons';
-import { Avatar, Breadcrumb, Button, Dropdown, Layout, Menu, Space, Tag, Typography, theme } from 'antd';
+import { Avatar, Badge, Breadcrumb, Button, Dropdown, Layout, Menu, Space, Tag, Typography, theme } from 'antd';
 import type { MenuProps } from 'antd';
 import { useAuth } from '@/shared/auth/use-auth';
 import { ROLE_LABELS, type UserRole } from '@/features/auth/domain/user';
@@ -58,6 +58,7 @@ import { useLogout } from '@/features/auth/application/use-logout';
 import { ApiTierBanner } from '@/shared/components/api-tier-banner';
 import { ApiHostSwitcher } from '@/shared/components/api-host-switcher';
 import { App as AntdApp } from 'antd';
+import { useOpenContentReportCount } from '@/features/content-reports/application/use-content-reports';
 
 const { Sider, Header, Content } = Layout;
 
@@ -121,6 +122,7 @@ const EKSPLORASI_ROUTES = {
 
 /** Leaf routes di bawah grup Laporan - semua antrean laporan terpusat. */
 const LAPORAN_ROUTES = {
+  '/content-reports': { icon: <WarningOutlined />, label: 'UGC' },
   '/word-reports': { icon: <WarningOutlined />, label: 'Entri' },
   '/jinye-reports': { icon: <WarningOutlined />, label: 'Jinye' },
   '/encyclopedia/reports': { icon: <WarningOutlined />, label: 'Ensiklopedia' },
@@ -190,6 +192,7 @@ const BREADCRUMB_LABELS: Record<string, string> = {
   'discussions': 'Ruang Diskusi',
   jinye: 'Jinye',
   'jinye-reports': 'Jinye',
+  'content-reports': 'UGC',
   translations: 'Usulan terjemahan',
   'word-suggestions': 'Usul Edit',
   'lemma-merges': 'Gabung kata',
@@ -282,6 +285,8 @@ export function ConsoleLayout() {
   } = theme.useToken();
 
   const isLoggedIn = isAuthenticated || !!user;
+  const openUgcReports = useOpenContentReportCount();
+  const openUgcCount = openUgcReports.data ?? 0;
 
   const menuItems = useMemo((): MenuProps['items'] => {
     const canModerateContent =
@@ -315,7 +320,19 @@ export function ConsoleLayout() {
             ? canModerateContent || user?.role === 'editor'
             : canModerateContent,
       )
-      .map(([key, { icon, label }]) => ({ key, icon, label }));
+      .map(([key, { icon, label }]) => ({
+        key,
+        icon,
+        label:
+          key === '/content-reports' && openUgcCount > 0 ? (
+            <span>
+              {label}{' '}
+              <Badge count={openUgcCount} size="small" overflowCount={99} />
+            </span>
+          ) : (
+            label
+          ),
+      }));
 
     const analyticsChildren = (
       Object.entries(ANALYTICS_ROUTES) as [AnalyticsRoute, (typeof ANALYTICS_ROUTES)[AnalyticsRoute]][]
@@ -416,7 +433,7 @@ export function ConsoleLayout() {
     }
     items.push({ key: '/audit-logs', icon: <AuditOutlined />, label: 'Audit Log' });
     return items;
-  }, [user?.role]);
+  }, [user?.role, openUgcCount]);
 
   const breadcrumbItems = useMemo(() => {
     const segments = pathname.split('/').filter(Boolean);
