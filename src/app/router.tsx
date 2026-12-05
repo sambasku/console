@@ -81,6 +81,8 @@ import { EncyclopediaPage } from '@/features/encyclopedia/presentation/encyclope
 import { EncyclopediaViewsPage } from '@/features/encyclopedia/presentation/encyclopedia-views-page';
 import { EncyclopediaCategoriesPage } from '@/features/encyclopedia/presentation/encyclopedia-categories-page';
 import { EncyclopediaReportsPage } from '@/features/encyclopedia/presentation/encyclopedia-reports-page';
+import { TuturAdatPage } from '@/features/tutur-adat/presentation/tutur-adat-page';
+import { TuturAdatReportsPage } from '@/features/tutur-adat/presentation/tutur-adat-reports-page';
 import { RegionsPage } from '@/features/regions/presentation/regions-page';
 import { PlaceCategoriesPage } from '@/features/place-categories/presentation/place-categories-page';
 import { WordGroupsPage } from '@/features/word-groups/presentation/word-groups-page';
@@ -658,6 +660,18 @@ const encyclopediaReportsRoute = createRoute({
   component: EncyclopediaReportsPage,
 });
 
+const tuturAdatRoute = createRoute({
+  getParentRoute: () => consoleLayoutRoute,
+  path: '/tutur-adat',
+  component: TuturAdatPage,
+});
+
+const tuturAdatReportsRoute = createRoute({
+  getParentRoute: () => consoleLayoutRoute,
+  path: '/tutur-adat/reports',
+  component: TuturAdatReportsPage,
+});
+
 const wordGroupsRoute = createRoute({
   getParentRoute: () => consoleLayoutRoute,
   path: '/word-groups',
@@ -823,6 +837,8 @@ const routeTree = rootRoute.addChildren([
     encyclopediaContributionsRoute,
     encyclopediaCategoriesRoute,
     encyclopediaReportsRoute,
+    tuturAdatRoute,
+    tuturAdatReportsRoute,
     wordGroupsRoute,
     profileRoute,
     legalRoute,

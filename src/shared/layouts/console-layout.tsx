@@ -100,6 +100,7 @@ const KAMUS_ROUTES = {
 const EKSPLORASI_ROUTES = {
   '/encyclopedia': { icon: <ReadOutlined />, label: 'Ensiklopedia' },
   '/encyclopedia/categories': { icon: <TagsOutlined />, label: 'Kategori ensiklopedia' },
+  '/tutur-adat': { icon: <BookOutlined />, label: 'Tutur Adat' },
   '/place-categories': { icon: <TagsOutlined />, label: 'Kategori tempat' },
   '/regions': { icon: <CompassOutlined />, label: 'Wilayah' },
   '/places': { icon: <EnvironmentOutlined />, label: 'Wisata' },
@@ -125,6 +126,7 @@ const LAPORAN_ROUTES = {
   '/word-reports': { icon: <WarningOutlined />, label: 'Entri' },
   '/jinye-reports': { icon: <WarningOutlined />, label: 'Jinye' },
   '/encyclopedia/reports': { icon: <WarningOutlined />, label: 'Ensiklopedia' },
+  '/tutur-adat/reports': { icon: <WarningOutlined />, label: 'Tutur Adat' },
   '/usaha-reports': { icon: <WarningOutlined />, label: 'Usaha' },
   '/culinary-reports': { icon: <WarningOutlined />, label: 'Kuliner' },
   '/pantun-reports': { icon: <WarningOutlined />, label: 'Pantun' },
@@ -215,6 +217,7 @@ const BREADCRUMB_LABELS: Record<string, string> = {
   cashflow: 'Keuangan',
   'profile-covers': 'Cover Profil',
   encyclopedia: 'Ensiklopedia',
+  'tutur-adat': 'Tutur Adat',
   categories: 'Kategori',
   regions: 'Wilayah',
   places: 'Wisata',
@@ -258,7 +261,7 @@ function groupKeyForPath(pathname: string): string | null {
   ) {
     return ANALYTICS_GROUP_KEY;
   }
-  // Laporan dulu: /encyclopedia/reports jangan tertelan grup Eksplorasi.
+  // Laporan dulu: /encyclopedia/reports & /tutur-adat/reports jangan tertelan grup Eksplorasi.
   if (pathname in LAPORAN_ROUTES || top in LAPORAN_ROUTES) return LAPORAN_GROUP_KEY;
   if (top in KAMUS_ROUTES) return KAMUS_GROUP_KEY;
   if (pathname in EKSPLORASI_ROUTES || top in EKSPLORASI_ROUTES) return EKSPLORASI_GROUP_KEY;
