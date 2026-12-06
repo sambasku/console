@@ -13,8 +13,6 @@ import {
   Tag,
   Typography,
 } from 'antd';
-import { ReloadOutlined } from '@ant-design/icons';
-import { PageHeader } from '@/shared/components/page-header';
 import { formatDateTime } from '@/shared/utils/format-datetime';
 import { normalizeError } from '@/shared/api/error';
 import { useAuth } from '@/shared/auth/use-auth';
@@ -30,7 +28,8 @@ import {
   type ContributionStatus,
 } from '../domain/encyclopedia';
 
-export function EncyclopediaContributionsPage() {
+/** Panel usulan - dipakai di tab Ensiklopedia (tanpa PageHeader). */
+export function EncyclopediaContributionsPanel() {
   const { user } = useAuth();
   const { message } = AntdApp.useApp();
   const queryClient = useQueryClient();
@@ -73,16 +72,6 @@ export function EncyclopediaContributionsPage() {
 
   return (
     <>
-      <PageHeader
-        title="Antrean Usulan Artikel"
-        subtitle="Review usulan artikel baru dan perubahan dari kontributor masyarakat."
-        extra={
-          <Button icon={<ReloadOutlined />} onClick={() => void query.refetch()} loading={query.isFetching}>
-            Muat ulang
-          </Button>
-        }
-      />
-
       <Space style={{ marginBottom: 16 }}>
         <Select
           value={statusFilter}

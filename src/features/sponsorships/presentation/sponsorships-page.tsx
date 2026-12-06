@@ -10,6 +10,7 @@ import {
   Input,
   Modal,
   Popconfirm,
+  Radio,
   Select,
   Space,
   Table,
@@ -22,8 +23,11 @@ import { normalizeError } from '@/shared/api/error';
 import { useAuth } from '@/shared/auth/use-auth';
 import { listAdminUsersRequest } from '@/features/users/infrastructure/user-admin-api';
 import { listUsahaRequest } from '@/features/usaha/infrastructure/usaha-api';
-import type { Sponsorship } from '../domain/sponsorship';
-import { SPONSORSHIP_TIER_OPTIONS } from '../domain/sponsorship';
+import type { Sponsorship, SponsorshipKind } from '../domain/sponsorship';
+import {
+  SPONSORSHIP_KIND_OPTIONS,
+  SPONSORSHIP_TIER_OPTIONS,
+} from '../domain/sponsorship';
 import { uploadSponsorshipLogo } from '../infrastructure/sponsorship-api';
 import {
   useCreateSponsorship,
@@ -112,9 +116,12 @@ export function SponsorshipsPage() {
   const [usahaQ, setUsahaQ] = useState('');
   const [form] = Form.useForm();
 
+  const kindWatch = Form.useWatch('kind', form) as SponsorshipKind | undefined;
   const tierWatch = Form.useWatch('tier', form);
   const usahaWatch = Form.useWatch('usaha_id', form);
-  const splashHint = Boolean(usahaWatch) && tierWatch && tierWatch !== 'perak';
+  const isUsaha = kindWatch === 'usaha';
+  const splashHint =
+    isUsaha && Boolean(usahaWatch) && tierWatch && tierWatch !== 'perak';
 
   const usersQuery = useQuery({
     queryKey: ['sponsor-user-picker', userQ],
@@ -126,7 +133,7 @@ export function SponsorshipsPage() {
     queryKey: ['sponsor-usaha-picker', usahaQ],
     queryFn: ({ signal }) =>
       listUsahaRequest({ q: usahaQ || undefined, limit: 30, status: 'published' }, signal),
-    enabled: canManage && open,
+    enabled: canManage && open && isUsaha,
   });
 
   const userOptions = useMemo(() => {
@@ -175,10 +182,12 @@ export function SponsorshipsPage() {
     form.setFieldsValue({
       since: new Date().toISOString().slice(0, 10),
       note: '',
+      kind: 'perorangan',
       tier: 'perak',
       ends_on: null,
       user_id: null,
       usaha_id: null,
+      logo_url: null,
     });
     setOpen(true);
   };
@@ -193,12 +202,13 @@ export function SponsorshipsPage() {
       logo_url: row.logoUrl,
       url: row.url,
       username: row.username,
+      kind: row.kind,
       tier: row.tier,
       since: row.since,
       ends_on: row.endsOn,
       note: row.note,
       user_id: row.userId,
-      usaha_id: row.usahaId,
+      usaha_id: row.kind === 'usaha' ? row.usahaId : null,
     });
     setOpen(true);
   };
@@ -206,11 +216,13 @@ export function SponsorshipsPage() {
   const onSubmit = async () => {
     try {
       const values = await form.validateFields();
+      const kind = (values.kind as SponsorshipKind) || 'perorangan';
       const input = {
         ...values,
+        kind,
         ends_on: values.ends_on || null,
         user_id: values.user_id || null,
-        usaha_id: values.usaha_id || null,
+        usaha_id: kind === 'usaha' ? values.usaha_id || null : null,
         logo_url: values.logo_url || null,
         url: values.url || null,
         username: values.username || null,
@@ -253,6 +265,12 @@ export function SponsorshipsPage() {
         pagination={false}
         columns={[
           { title: 'Nama', dataIndex: 'name' },
+          {
+            title: 'Jenis',
+            dataIndex: 'kind',
+            width: 110,
+            render: (v: string) => (v === 'usaha' ? 'Usaha' : 'Perorangan'),
+          },
           {
             title: 'Tier',
             dataIndex: 'tier',
@@ -317,7 +335,7 @@ export function SponsorshipsPage() {
           type="info"
           showIcon
           style={{ marginBottom: 16 }}
-          message="Splash hanya jika usaha terhubung dan tier Emas / Intan / Mustika. Perak tetap dapat lencana di listing usaha."
+          message="Splash hanya untuk jenis Usaha yang tertaut listing + tier Emas / Intan / Mustika + logo. Perorangan boleh tanpa foto."
         />
         {splashHint ? (
           <Alert
@@ -328,16 +346,28 @@ export function SponsorshipsPage() {
           />
         ) : null}
         <Form form={form} layout="vertical">
+          <Form.Item
+            name="kind"
+            label="Jenis sponsor"
+            rules={[{ required: true, message: 'Jenis wajib dipilih' }]}
+          >
+            <Radio.Group
+              options={SPONSORSHIP_KIND_OPTIONS}
+              optionType="button"
+              buttonStyle="solid"
+              onChange={(e) => {
+                if (e.target.value === 'perorangan') {
+                  form.setFieldValue('usaha_id', null);
+                }
+                void form.validateFields(['logo_url']);
+              }}
+            />
+          </Form.Item>
           <Form.Item name="name" label="Nama" rules={[{ required: true, message: 'Nama wajib' }]}>
             <Input />
           </Form.Item>
           <Form.Item name="tier" label="Tingkat" rules={[{ required: true }]}>
-            <Select
-              options={SPONSORSHIP_TIER_OPTIONS}
-              onChange={() => {
-                void form.validateFields(['logo_url']);
-              }}
-            />
+            <Select options={SPONSORSHIP_TIER_OPTIONS} />
           </Form.Item>
           <Form.Item name="since" label="Sejak (YYYY-MM-DD)" rules={[{ required: true }]}>
             <Input placeholder="2026-01-01" />
@@ -345,22 +375,24 @@ export function SponsorshipsPage() {
           <Form.Item name="ends_on" label="Berakhir (YYYY-MM-DD, opsional)">
             <Input placeholder="kosong = tanpa batas" allowClear />
           </Form.Item>
-          <Form.Item
-            name="usaha_id"
-            label="Usaha (opsional)"
-            extra="Wajib untuk splash Emas+ dan lencana di listing/detail usaha."
-          >
-            <Select
-              allowClear
-              showSearch
-              placeholder="Cari usaha published"
-              filterOption={false}
-              onSearch={setUsahaQ}
-              options={usahaOptions}
-              loading={usahaQuery.isFetching}
-              notFoundContent={usahaQuery.isFetching ? 'Memuat…' : 'Tidak ada'}
-            />
-          </Form.Item>
+          {isUsaha ? (
+            <Form.Item
+              name="usaha_id"
+              label="Usaha (opsional)"
+              extra="Taut listing untuk splash Emas+ dan lencana di detail usaha."
+            >
+              <Select
+                allowClear
+                showSearch
+                placeholder="Cari usaha published"
+                filterOption={false}
+                onSearch={setUsahaQ}
+                options={usahaOptions}
+                loading={usahaQuery.isFetching}
+                notFoundContent={usahaQuery.isFetching ? 'Memuat…' : 'Tidak ada'}
+              />
+            </Form.Item>
+          ) : null}
           <Form.Item
             name="user_id"
             label="Akun pengguna (opsional)"
@@ -385,24 +417,24 @@ export function SponsorshipsPage() {
           </Form.Item>
           <Form.Item
             name="logo_url"
-            label="Logo"
-            extra="Di-resize di browser (maks 512px) lalu disimpan sebagai PNG supaya transparan tetap aman. Wajib untuk Emas / Intan / Mustika."
+            label={isUsaha ? 'Logo' : 'Foto (opsional)'}
+            extra={
+              isUsaha
+                ? 'Wajib untuk semua tier usaha. Di-resize di browser (maks 512px) lalu PNG supaya transparan aman.'
+                : 'Opsional untuk perorangan. Di-resize di browser (maks 512px) lalu PNG.'
+            }
             rules={[
               ({ getFieldValue }) => ({
                 validator(_, value) {
-                  const tier = getFieldValue('tier') as string | undefined;
-                  if (tier && tier !== 'perak' && !value) {
-                    return Promise.reject(
-                      new Error(
-                        'Logo wajib untuk Emas / Intan / Mustika (tampil di splash).',
-                      ),
-                    );
+                  const kind = getFieldValue('kind') as SponsorshipKind | undefined;
+                  if (kind === 'usaha' && !value) {
+                    return Promise.reject(new Error('Logo wajib untuk sponsor usaha'));
                   }
                   return Promise.resolve();
                 },
               }),
             ]}
-            dependencies={['tier']}
+            dependencies={['kind']}
           >
             <SponsorLogoField />
           </Form.Item>

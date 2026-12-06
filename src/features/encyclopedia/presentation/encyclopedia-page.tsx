@@ -15,11 +15,12 @@ import {
   Select,
   Space,
   Table,
+  Tabs,
   Tag,
   Tooltip,
   Typography,
 } from 'antd';
-import { useNavigate } from '@tanstack/react-router';
+import { useQueryClient } from '@tanstack/react-query';
 import { PageHeader } from '@/shared/components/page-header';
 import { normalizeError } from '@/shared/api/error';
 import { useAuth } from '@/shared/auth/use-auth';
@@ -38,6 +39,7 @@ import {
 import { useDebouncedValue } from '@/shared/hooks/use-debounced-value';
 import { ArticleDrawer } from './article-drawer';
 import { ArticleRevisionsDrawer } from './article-revisions-drawer';
+import { EncyclopediaContributionsPanel } from './encyclopedia-contributions-page';
 
 /**
  * Top 10 artikel terpopuler - sumber sama dengan halaman analitik
@@ -72,13 +74,14 @@ function TopArticles({
 }
 
 export function EncyclopediaPage() {
-  const navigate = useNavigate();
   const { user } = useAuth();
   const { message } = AntdApp.useApp();
+  const queryClient = useQueryClient();
   const canManage = user?.role === 'admin' || user?.role === 'root' || user?.role === 'editor';
   const canViewMetrics =
     user?.role === 'admin' || user?.role === 'root' || user?.role === 'reviewer';
 
+  const [pageTab, setPageTab] = useState<'list' | 'proposals'>('list');
   const [searchInput, setSearchInput] = useState('');
   const [viewDays, setViewDays] = useState<number | 'all'>(30);
   const [categoryFilter, setCategoryFilter] = useState<string | undefined>();
@@ -118,6 +121,14 @@ export function EncyclopediaPage() {
     }
   };
 
+  const onReload = () => {
+    if (pageTab === 'proposals') {
+      void queryClient.invalidateQueries({ queryKey: ['encyclopedia', 'contributions'] });
+    } else {
+      void listQuery.refetch();
+    }
+  };
+
   return (
     <>
       <PageHeader
@@ -127,219 +138,230 @@ export function EncyclopediaPage() {
           <Space>
             <Button
               icon={<ReloadOutlined />}
-              onClick={() => void listQuery.refetch()}
-              loading={listQuery.isFetching}
+              onClick={onReload}
+              loading={pageTab === 'list' && listQuery.isFetching}
             >
               Muat ulang
             </Button>
-            <Button
-              icon={<HistoryOutlined />}
-              onClick={() => navigate({ to: '/encyclopedia/contributions' as never })}
-            >
-              Antrean Usulan
-            </Button>
-            <Button
-              icon={<PlusOutlined />}
-              type="primary"
-              disabled={!canManage}
-              onClick={() => {
-                setEditingArticle(null);
-                setDrawerOpen(true);
-              }}
-            >
-              Artikel baru
-            </Button>
+            {pageTab === 'list' ? (
+              <Button
+                icon={<PlusOutlined />}
+                type="primary"
+                disabled={!canManage}
+                onClick={() => {
+                  setEditingArticle(null);
+                  setDrawerOpen(true);
+                }}
+              >
+                Artikel baru
+              </Button>
+            ) : null}
           </Space>
         }
       />
 
-      <TopArticles days={viewDays} enabled={canViewMetrics} />
-
-      <Flex wrap gap={12} style={{ marginBottom: 16 }}>
-        <Input.Search
-          allowClear
-          placeholder="Cari artikel..."
-          style={{ width: 280 }}
-          value={searchInput}
-          onChange={(e) => setSearchInput(e.target.value)}
-        />
-        <Select
-          allowClear
-          placeholder="Kategori"
-          style={{ width: 180 }}
-          value={categoryFilter}
-          onChange={setCategoryFilter}
-          options={categoryOptions}
-        />
-        <Select
-          allowClear
-          placeholder="Status"
-          style={{ width: 140 }}
-          value={statusFilter}
-          onChange={setStatusFilter}
-          options={[
-            { value: 'published', label: 'Tayang' },
-            { value: 'draft', label: 'Draft' },
-            { value: 'archived', label: 'Diarsipkan' },
-          ]}
-        />
-        {canViewMetrics ? (
-          <Select
-            placeholder="Periode Dilihat"
-            style={{ width: 140 }}
-            value={viewDays}
-            onChange={(v) => setViewDays(v)}
-            options={[
-              { value: 7, label: '7 hari' },
-              { value: 30, label: '30 hari' },
-              { value: 'all', label: 'Semua waktu' },
-            ]}
-          />
-        ) : null}
-      </Flex>
-
-      <Table<AdminArticleListItem>
-        rowKey="id"
-        loading={listQuery.isLoading}
-        dataSource={items}
-        pagination={{ pageSize: 20, showSizeChanger: false }}
-        columns={[
-          {
-            title: 'Judul',
-            key: 'title',
-            render: (_, row) => (
-              <Space orientation="vertical" size={2}>
-                <Typography.Text strong>{row.title}</Typography.Text>
-                <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-                  slug: {row.slug}
-                </Typography.Text>
-              </Space>
-            ),
-          },
-          {
-            title: 'Kategori',
-            key: 'category',
-            width: 150,
-            render: (_, row) => <Tag>{row.category?.name ?? row.category?.id ?? '-'}</Tag>,
-          },
-          {
-            title: 'Tag',
-            key: 'tags',
-            width: 200,
-            render: (_, row) =>
-              row.tags?.length ? (
-                <Space wrap size={[0, 4]}>
-                  {row.tags.map((t) => (
-                    <Tag key={t} bordered={false}>
-                      {t}
-                    </Tag>
-                  ))}
-                </Space>
-              ) : (
-                <Typography.Text type="secondary">-</Typography.Text>
-              ),
-          },
-          {
-            title: 'Status',
-            key: 'status',
-            width: 110,
-            render: (_, row) => (
-              <Tag color={ARTICLE_STATUS_COLOR[row.status]}>{ARTICLE_STATUS_LABEL[row.status]}</Tag>
-            ),
-          },
-          ...(canViewMetrics
-            ? [
-                {
-                  title: 'Dilihat',
-                  key: 'views',
-                  width: 90,
-                  render: (_: unknown, row: AdminArticleListItem) => (
-                    <Tooltip title="Pembaca unik: 1 orang dihitung sekali per hari walau refresh berkali-kali.">
-                      <Typography.Text>{views.data?.get(row.id) ?? 0}</Typography.Text>
-                    </Tooltip>
-                  ),
-                },
-              ]
-            : []),
-          {
-            title: 'Penulis',
-            key: 'author',
-            width: 140,
-            render: (_, row) => row.author?.display_name ?? row.author?.username ?? '-',
-          },
-          {
-            title: '',
-            key: 'actions',
-            width: 130,
-            render: (_, row) => (
-              <Space size={4}>
-                <Tooltip title="Riwayat revisi">
-                  <Button
-                    size="small"
-                    type="text"
-                    icon={<HistoryOutlined />}
-                    onClick={() => setRevisionsArticleId(row.id)}
-                  />
-                </Tooltip>
-                <Tooltip title="Edit artikel">
-                  <Button
-                    size="small"
-                    type="text"
-                    icon={<EditOutlined />}
-                    disabled={!canManage}
-                    onClick={() => {
-                      setEditingArticle(row);
-                      setDrawerOpen(true);
-                    }}
-                  />
-                </Tooltip>
-                <Popconfirm
-                  title={`Arsipkan artikel "${row.title}"?`}
-                  description="Artikel ditarik dari tayang dan diarsipkan."
-                  okText="Arsipkan"
-                  okButtonProps={{ danger: true }}
-                  cancelText="Batal"
-                  onConfirm={() => onDelete(row)}
-                  disabled={!canManage || row.status === 'archived'}
-                >
-                  <Tooltip title="Arsipkan artikel">
-                    <Button
-                      size="small"
-                      type="text"
-                      danger
-                      icon={<DeleteOutlined />}
-                      disabled={!canManage || row.status === 'archived'}
-                    />
-                  </Tooltip>
-                </Popconfirm>
-              </Space>
-            ),
-          },
+      <Tabs
+        activeKey={pageTab}
+        onChange={(key) => setPageTab(key as 'list' | 'proposals')}
+        items={[
+          { key: 'list', label: 'Daftar' },
+          { key: 'proposals', label: 'Usulan' },
         ]}
       />
 
-      <ArticleDrawer
-        open={drawerOpen}
-        article={editingArticle}
-        categoryOptions={categoryOptions}
-        onClose={() => setDrawerOpen(false)}
-        onSaved={() => {
-          setDrawerOpen(false);
-          void listQuery.refetch();
-        }}
-      />
+      {pageTab === 'proposals' ? (
+        <EncyclopediaContributionsPanel />
+      ) : (
+        <>
+          <TopArticles days={viewDays} enabled={canViewMetrics} />
 
-      {revisionsArticleId ? (
-        <ArticleRevisionsDrawer
-          articleId={revisionsArticleId}
-          open={Boolean(revisionsArticleId)}
-          onClose={() => setRevisionsArticleId(null)}
-          onRestored={() => {
-            setRevisionsArticleId(null);
-            void listQuery.refetch();
-          }}
-        />
-      ) : null}
+          <Flex wrap gap={12} style={{ marginBottom: 16 }}>
+            <Input.Search
+              allowClear
+              placeholder="Cari artikel..."
+              style={{ width: 280 }}
+              value={searchInput}
+              onChange={(e) => setSearchInput(e.target.value)}
+            />
+            <Select
+              allowClear
+              placeholder="Kategori"
+              style={{ width: 180 }}
+              value={categoryFilter}
+              onChange={setCategoryFilter}
+              options={categoryOptions}
+            />
+            <Select
+              allowClear
+              placeholder="Status"
+              style={{ width: 140 }}
+              value={statusFilter}
+              onChange={setStatusFilter}
+              options={[
+                { value: 'published', label: 'Tayang' },
+                { value: 'draft', label: 'Draft' },
+                { value: 'archived', label: 'Diarsipkan' },
+              ]}
+            />
+            {canViewMetrics ? (
+              <Select
+                placeholder="Periode Dilihat"
+                style={{ width: 140 }}
+                value={viewDays}
+                onChange={(v) => setViewDays(v)}
+                options={[
+                  { value: 7, label: '7 hari' },
+                  { value: 30, label: '30 hari' },
+                  { value: 'all', label: 'Semua waktu' },
+                ]}
+              />
+            ) : null}
+          </Flex>
+
+          <Table<AdminArticleListItem>
+            rowKey="id"
+            loading={listQuery.isLoading}
+            dataSource={items}
+            pagination={{ pageSize: 20, showSizeChanger: false }}
+            columns={[
+              {
+                title: 'Judul',
+                key: 'title',
+                render: (_, row) => (
+                  <Space orientation="vertical" size={2}>
+                    <Typography.Text strong>{row.title}</Typography.Text>
+                    <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+                      slug: {row.slug}
+                    </Typography.Text>
+                  </Space>
+                ),
+              },
+              {
+                title: 'Kategori',
+                key: 'category',
+                width: 150,
+                render: (_, row) => <Tag>{row.category?.name ?? row.category?.id ?? '-'}</Tag>,
+              },
+              {
+                title: 'Tag',
+                key: 'tags',
+                width: 200,
+                render: (_, row) =>
+                  row.tags?.length ? (
+                    <Space wrap size={[0, 4]}>
+                      {row.tags.map((t) => (
+                        <Tag key={t} bordered={false}>
+                          {t}
+                        </Tag>
+                      ))}
+                    </Space>
+                  ) : (
+                    <Typography.Text type="secondary">-</Typography.Text>
+                  ),
+              },
+              {
+                title: 'Status',
+                key: 'status',
+                width: 110,
+                render: (_, row) => (
+                  <Tag color={ARTICLE_STATUS_COLOR[row.status]}>{ARTICLE_STATUS_LABEL[row.status]}</Tag>
+                ),
+              },
+              ...(canViewMetrics
+                ? [
+                    {
+                      title: 'Dilihat',
+                      key: 'views',
+                      width: 90,
+                      render: (_: unknown, row: AdminArticleListItem) => (
+                        <Tooltip title="Pembaca unik: 1 orang dihitung sekali per hari walau refresh berkali-kali.">
+                          <Typography.Text>{views.data?.get(row.id) ?? 0}</Typography.Text>
+                        </Tooltip>
+                      ),
+                    },
+                  ]
+                : []),
+              {
+                title: 'Penulis',
+                key: 'author',
+                width: 140,
+                render: (_, row) => row.author?.display_name ?? row.author?.username ?? '-',
+              },
+              {
+                title: '',
+                key: 'actions',
+                width: 130,
+                render: (_, row) => (
+                  <Space size={4}>
+                    <Tooltip title="Riwayat revisi">
+                      <Button
+                        size="small"
+                        type="text"
+                        icon={<HistoryOutlined />}
+                        onClick={() => setRevisionsArticleId(row.id)}
+                      />
+                    </Tooltip>
+                    <Tooltip title="Edit artikel">
+                      <Button
+                        size="small"
+                        type="text"
+                        icon={<EditOutlined />}
+                        disabled={!canManage}
+                        onClick={() => {
+                          setEditingArticle(row);
+                          setDrawerOpen(true);
+                        }}
+                      />
+                    </Tooltip>
+                    <Popconfirm
+                      title={`Arsipkan artikel "${row.title}"?`}
+                      description="Artikel ditarik dari tayang dan diarsipkan."
+                      okText="Arsipkan"
+                      okButtonProps={{ danger: true }}
+                      cancelText="Batal"
+                      onConfirm={() => onDelete(row)}
+                      disabled={!canManage || row.status === 'archived'}
+                    >
+                      <Tooltip title="Arsipkan artikel">
+                        <Button
+                          size="small"
+                          type="text"
+                          danger
+                          icon={<DeleteOutlined />}
+                          disabled={!canManage || row.status === 'archived'}
+                        />
+                      </Tooltip>
+                    </Popconfirm>
+                  </Space>
+                ),
+              },
+            ]}
+          />
+
+          <ArticleDrawer
+            open={drawerOpen}
+            article={editingArticle}
+            categoryOptions={categoryOptions}
+            onClose={() => setDrawerOpen(false)}
+            onSaved={() => {
+              setDrawerOpen(false);
+              void listQuery.refetch();
+            }}
+          />
+
+          {revisionsArticleId ? (
+            <ArticleRevisionsDrawer
+              articleId={revisionsArticleId}
+              open={Boolean(revisionsArticleId)}
+              onClose={() => setRevisionsArticleId(null)}
+              onRestored={() => {
+                setRevisionsArticleId(null);
+                void listQuery.refetch();
+              }}
+            />
+          ) : null}
+        </>
+      )}
     </>
   );
 }

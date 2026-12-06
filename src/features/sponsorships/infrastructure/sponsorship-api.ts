@@ -1,11 +1,17 @@
 import { client } from '@/shared/api/client';
 import type { ApiCursorPageEnvelope } from '@/shared/api/types';
-import type { Sponsorship, SponsorshipInput, SponsorshipTier } from '../domain/sponsorship';
+import type {
+  Sponsorship,
+  SponsorshipInput,
+  SponsorshipKind,
+  SponsorshipTier,
+} from '../domain/sponsorship';
 
 interface SponsorshipWire {
   id: string;
   user_id: string | null;
   usaha_id: string | null;
+  kind: SponsorshipKind;
   name: string;
   description: string | null;
   logo_url: string | null;
@@ -24,6 +30,7 @@ function toDomain(w: SponsorshipWire): Sponsorship {
     id: w.id,
     userId: w.user_id,
     usahaId: w.usaha_id,
+    kind: w.kind ?? 'perorangan',
     name: w.name,
     description: w.description,
     logoUrl: w.logo_url,

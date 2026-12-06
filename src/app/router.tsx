@@ -74,13 +74,15 @@ import { PantunModerationPage } from '@/features/pantun/presentation/pantun-mode
 import { PantunReportsPage } from '@/features/pantun-reports/presentation/pantun-reports-page';
 import { JinyeModerationPage } from '@/features/jinye/presentation/jinye-moderation-page';
 import { JinyeReportsPage } from '@/features/jinye-reports/presentation/jinye-reports-page';
+import { ContentReportsPage } from '@/features/content-reports/presentation/content-reports-page';
 import { TranslationsPage } from '@/features/translations/presentation/translations-page';
 import { CulinaryCategoriesPage } from '@/features/culinary/presentation/culinary-categories-page';
 import { EncyclopediaPage } from '@/features/encyclopedia/presentation/encyclopedia-page';
 import { EncyclopediaViewsPage } from '@/features/encyclopedia/presentation/encyclopedia-views-page';
-import { EncyclopediaContributionsPage } from '@/features/encyclopedia/presentation/encyclopedia-contributions-page';
 import { EncyclopediaCategoriesPage } from '@/features/encyclopedia/presentation/encyclopedia-categories-page';
 import { EncyclopediaReportsPage } from '@/features/encyclopedia/presentation/encyclopedia-reports-page';
+import { TuturAdatPage } from '@/features/tutur-adat/presentation/tutur-adat-page';
+import { TuturAdatReportsPage } from '@/features/tutur-adat/presentation/tutur-adat-reports-page';
 import { RegionsPage } from '@/features/regions/presentation/regions-page';
 import { PlaceCategoriesPage } from '@/features/place-categories/presentation/place-categories-page';
 import { WordGroupsPage } from '@/features/word-groups/presentation/word-groups-page';
@@ -608,6 +610,12 @@ const jinyeReportsRoute = createRoute({
   component: JinyeReportsPage,
 });
 
+const contentReportsRoute = createRoute({
+  getParentRoute: () => consoleLayoutRoute,
+  path: '/content-reports',
+  component: ContentReportsPage,
+});
+
 const translationsRoute = createRoute({
   getParentRoute: () => consoleLayoutRoute,
   path: '/translations',
@@ -635,7 +643,9 @@ const encyclopediaViewsRoute = createRoute({
 const encyclopediaContributionsRoute = createRoute({
   getParentRoute: () => consoleLayoutRoute,
   path: '/encyclopedia/contributions',
-  component: EncyclopediaContributionsPage,
+  beforeLoad: () => {
+    throw redirect({ to: '/encyclopedia' });
+  },
 });
 
 const encyclopediaCategoriesRoute = createRoute({
@@ -648,6 +658,18 @@ const encyclopediaReportsRoute = createRoute({
   getParentRoute: () => consoleLayoutRoute,
   path: '/encyclopedia/reports',
   component: EncyclopediaReportsPage,
+});
+
+const tuturAdatRoute = createRoute({
+  getParentRoute: () => consoleLayoutRoute,
+  path: '/tutur-adat',
+  component: TuturAdatPage,
+});
+
+const tuturAdatReportsRoute = createRoute({
+  getParentRoute: () => consoleLayoutRoute,
+  path: '/tutur-adat/reports',
+  component: TuturAdatReportsPage,
 });
 
 const wordGroupsRoute = createRoute({
@@ -807,6 +829,7 @@ const routeTree = rootRoute.addChildren([
   pantunReportsRoute,
   jinyeModerationRoute,
   jinyeReportsRoute,
+  contentReportsRoute,
   translationsRoute,
     placeCategoriesRoute,
     encyclopediaRoute,
@@ -814,6 +837,8 @@ const routeTree = rootRoute.addChildren([
     encyclopediaContributionsRoute,
     encyclopediaCategoriesRoute,
     encyclopediaReportsRoute,
+    tuturAdatRoute,
+    tuturAdatReportsRoute,
     wordGroupsRoute,
     profileRoute,
     legalRoute,
