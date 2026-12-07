@@ -48,6 +48,9 @@ interface FormValues {
   filter_entity_type?: string | null;
   /** Filter role_in untuk user_role (multi → string pisah koma di wire). */
   filter_role_in?: string[] | null;
+  /** Rentang rank inklusif untuk leaderboard_top. */
+  filter_rank_min?: number | null;
+  filter_rank_max?: number | null;
   family: string;
   level: number | null;
   is_active: boolean;
@@ -135,6 +138,12 @@ const SOURCE_OPTIONS: Array<{
     supportsThreshold: true,
     supportsWindow: true,
   },
+  {
+    value: 'leaderboard_top',
+    label: 'Peringkat mingguan (snapshot leaderboard)',
+    supportsThreshold: false,
+    supportsWindow: true,
+  },
 ];
 
 function sourceMeta(source: string | undefined) {
@@ -149,6 +158,12 @@ function parseRoleInList(raw: string | null | undefined): string[] | null {
     .map((r) => r.trim())
     .filter(Boolean);
   return roles.length > 0 ? roles : null;
+}
+
+function parseRankFilter(raw: string | null | undefined): number | null {
+  if (raw == null || !String(raw).trim()) return null;
+  const n = Number(raw);
+  return Number.isFinite(n) && n >= 1 ? Math.trunc(n) : null;
 }
 
 /** Dayjs -> ISO 8601 dengan offset WIB (+07:00), tanpa plugin utcOffset. */
@@ -178,6 +193,8 @@ const ACHIEVEMENT_FORM_DEFAULTS: Partial<FormValues> = {
   threshold: null,
   filter_entity_type: null,
   filter_role_in: null,
+  filter_rank_min: null,
+  filter_rank_max: null,
   family: '',
   level: null,
   is_active: true,
@@ -261,6 +278,8 @@ export function AchievementDrawer({
             window_to: criteria?.window?.to ? fromIso(criteria.window.to) : undefined,
             filter_entity_type: criteria?.filters?.entity_type ?? null,
             filter_role_in: parseRoleInList(criteria?.filters?.role_in),
+            filter_rank_min: parseRankFilter(criteria?.filters?.rank_min),
+            filter_rank_max: parseRankFilter(criteria?.filters?.rank_max),
             family: editing.family ?? '',
             level: editing.level ?? null,
             is_active: editing.isActive,
@@ -309,6 +328,14 @@ export function AchievementDrawer({
         const roles = (fields.filter_role_in ?? []).map((r) => r.trim()).filter(Boolean);
         if (roles.length > 0) {
           filters.role_in = roles.join(',');
+        }
+      }
+      if (fields.source === 'leaderboard_top') {
+        if (fields.filter_rank_min != null) {
+          filters.rank_min = String(Math.trunc(fields.filter_rank_min));
+        }
+        if (fields.filter_rank_max != null) {
+          filters.rank_max = String(Math.trunc(fields.filter_rank_max));
         }
       }
       const badgeUrlTrimmed = fields.badge_url?.trim() || null;
@@ -586,6 +613,38 @@ export function AchievementDrawer({
               }))}
             />
           </Form.Item>
+        ) : null}
+        {source === 'leaderboard_top' ? (
+          <Flex gap={8}>
+            <Form.Item
+              name="filter_rank_min"
+              label="Rank minimum"
+              style={{ flex: 1 }}
+              extra="Inklusif. Mis. 11 untuk peringkat ke-11."
+              rules={[{ required: true, message: 'Wajib diisi' }]}
+            >
+              <InputNumber min={1} style={{ width: '100%' }} placeholder="Mis. 11" />
+            </Form.Item>
+            <Form.Item
+              name="filter_rank_max"
+              label="Rank maksimum"
+              style={{ flex: 1 }}
+              extra="Inklusif. Harus >= rank minimum."
+              rules={[
+                { required: true, message: 'Wajib diisi' },
+                {
+                  validator: async (_, value: number | null) => {
+                    const min = form.getFieldValue('filter_rank_min') as number | null;
+                    if (value != null && min != null && value < min) {
+                      throw new Error('Harus >= rank minimum');
+                    }
+                  },
+                },
+              ]}
+            >
+              <InputNumber min={1} style={{ width: '100%' }} placeholder="Mis. 30" />
+            </Form.Item>
+          </Flex>
         ) : null}
         {sourceMeta(source)?.supportsWindow ? (
           <Flex gap={8}>

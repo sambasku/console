@@ -17,9 +17,11 @@ import {
   Space,
   Switch,
   Table,
+  Tabs,
   Typography,
   Upload,
 } from 'antd';
+import type { ColumnsType } from 'antd/es/table';
 import { PageHeader } from '@/shared/components/page-header';
 import { normalizeError } from '@/shared/api/error';
 import { useAuth } from '@/shared/auth/use-auth';
@@ -41,6 +43,25 @@ interface FormValues {
   category_slug?: string;
 }
 
+type StickerTab = 'official' | 'user';
+
+function previewColumn(): ColumnsType<Sticker>[number] {
+  return {
+    title: 'Preview',
+    dataIndex: 'image_url',
+    width: 88,
+    render: (url: string) => (
+      <img
+        src={url}
+        alt=""
+        width={48}
+        height={48}
+        style={{ objectFit: 'contain' }}
+      />
+    ),
+  };
+}
+
 export function StickersPage() {
   const { user } = useAuth();
   const canManage = user?.role === 'admin' || user?.role === 'root';
@@ -49,6 +70,7 @@ export function StickersPage() {
   const createMutation = useCreateSticker();
   const updateMutation = useUpdateSticker();
   const deleteMutation = useDeleteSticker();
+  const [activeTab, setActiveTab] = useState<StickerTab>('official');
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<Sticker | null>(null);
   const [form] = Form.useForm<FormValues>();
@@ -56,6 +78,101 @@ export function StickersPage() {
   const [uploading, setUploading] = useState(false);
 
   const items = useMemo(() => list.data ?? [], [list.data]);
+  const officialItems = useMemo(
+    () => items.filter((s) => s.owner_user_id == null),
+    [items],
+  );
+  const userItems = useMemo(
+    () => items.filter((s) => s.owner_user_id != null),
+    [items],
+  );
+
+  const actionColumn = (
+    onEdit: (row: Sticker) => void,
+  ): ColumnsType<Sticker>[number] => ({
+    title: 'Aksi',
+    width: 120,
+    render: (_, row) => (
+      <Space>
+        <Button size="small" icon={<EditOutlined />} onClick={() => onEdit(row)} />
+        <Popconfirm
+          title="Hapus stiker ini?"
+          onConfirm={async () => {
+            try {
+              await deleteMutation.mutateAsync(row.id);
+              message.success('Stiker dihapus');
+            } catch (err) {
+              message.error(normalizeError(err).message);
+            }
+          }}
+        >
+          <Button size="small" danger icon={<DeleteOutlined />} />
+        </Popconfirm>
+      </Space>
+    ),
+  });
+
+  const officialColumns: ColumnsType<Sticker> = [
+    previewColumn(),
+    { title: 'Id', dataIndex: 'id' },
+    {
+      title: 'Kategori',
+      dataIndex: 'category_slug',
+      render: (v: string | null) => v || '-',
+    },
+    {
+      title: 'Play once',
+      dataIndex: 'play_once',
+      render: (v: boolean) => (v ? 'Ya' : 'Tidak'),
+    },
+    { title: 'Urutan', dataIndex: 'sort_order', width: 88 },
+    {
+      title: 'Aktif',
+      dataIndex: 'is_active',
+      render: (v: boolean) => (v ? 'Ya' : 'Tidak'),
+    },
+    actionColumn(openEdit),
+  ];
+
+  const userColumns: ColumnsType<Sticker> = [
+    previewColumn(),
+    { title: 'Id', dataIndex: 'id', ellipsis: true },
+    {
+      title: 'Nama',
+      dataIndex: 'display_name',
+      render: (v: string | null) => v?.trim() || '-',
+    },
+    {
+      title: 'Pemilik',
+      dataIndex: 'owner_user_id',
+      ellipsis: true,
+    },
+    {
+      title: 'Visibilitas',
+      dataIndex: 'visibility',
+      width: 100,
+      render: (v: Sticker['visibility']) => (v === 'private' ? 'Privat' : 'Publik'),
+    },
+    {
+      title: 'Salinan dari',
+      dataIndex: 'source_sticker_id',
+      ellipsis: true,
+      render: (v: string | null) => v || '-',
+    },
+    {
+      title: 'Play once',
+      dataIndex: 'play_once',
+      width: 96,
+      render: (v: boolean) => (v ? 'Ya' : 'Tidak'),
+    },
+    {
+      title: 'Aktif',
+      dataIndex: 'is_active',
+      width: 72,
+      render: (v: boolean) => (v ? 'Ya' : 'Tidak'),
+    },
+    actionColumn(openEdit),
+  ];
 
   if (!canManage) {
     return (
@@ -65,18 +182,18 @@ export function StickersPage() {
     );
   }
 
-  const openCreate = () => {
+  function openCreate() {
     setEditing(null);
     form.resetFields();
     form.setFieldsValue({
       play_once: false,
-      sort_order: (items.at(-1)?.sort_order ?? 0) + 10,
+      sort_order: (officialItems.at(-1)?.sort_order ?? 0) + 10,
       is_active: true,
     });
     setModalOpen(true);
-  };
+  }
 
-  const openEdit = (row: Sticker) => {
+  function openEdit(row: Sticker) {
     setEditing(row);
     form.setFieldsValue({
       id: row.id,
@@ -87,7 +204,7 @@ export function StickersPage() {
       category_slug: row.category_slug ?? '',
     });
     setModalOpen(true);
-  };
+  }
 
   const handleUpload = async (file: File) => {
     setUploading(true);
@@ -136,6 +253,8 @@ export function StickersPage() {
     }
   };
 
+  const editingIsUser = editing?.owner_user_id != null;
+
   return (
     <>
       <PageHeader
@@ -145,80 +264,55 @@ export function StickersPage() {
             <Button icon={<ReloadOutlined />} onClick={() => list.refetch()}>
               Muat ulang
             </Button>
-            <Button type="primary" icon={<PlusOutlined />} onClick={openCreate}>
-              Tambah
-            </Button>
+            {activeTab === 'official' ? (
+              <Button type="primary" icon={<PlusOutlined />} onClick={openCreate}>
+                Tambah
+              </Button>
+            ) : null}
           </Space>
         }
       />
-      <Table
-        rowKey="id"
-        loading={list.isLoading}
-        dataSource={items}
-        pagination={false}
-        columns={[
+      <Tabs
+        activeKey={activeTab}
+        onChange={(key) => setActiveTab(key as StickerTab)}
+        items={[
           {
-            title: 'Preview',
-            dataIndex: 'image_url',
-            width: 88,
-            render: (url: string) => (
-              <img
-                src={url}
-                alt=""
-                width={48}
-                height={48}
-                style={{ objectFit: 'contain' }}
+            key: 'official',
+            label: `Resmi (${officialItems.length})`,
+            children: (
+              <Table
+                rowKey="id"
+                loading={list.isLoading}
+                dataSource={officialItems}
+                pagination={false}
+                columns={officialColumns}
               />
             ),
           },
-          { title: 'Id', dataIndex: 'id' },
           {
-            title: 'Kategori',
-            dataIndex: 'category_slug',
-            render: (v: string | null) => v || '-',
-          },
-          {
-            title: 'Play once',
-            dataIndex: 'play_once',
-            render: (v: boolean) => (v ? 'Ya' : 'Tidak'),
-          },
-          { title: 'Urutan', dataIndex: 'sort_order', width: 88 },
-          {
-            title: 'Aktif',
-            dataIndex: 'is_active',
-            render: (v: boolean) => (v ? 'Ya' : 'Tidak'),
-          },
-          {
-            title: 'Aksi',
-            width: 120,
-            render: (_, row) => (
-              <Space>
-                <Button
-                  size="small"
-                  icon={<EditOutlined />}
-                  onClick={() => openEdit(row)}
-                />
-                <Popconfirm
-                  title="Hapus stiker ini?"
-                  onConfirm={async () => {
-                    try {
-                      await deleteMutation.mutateAsync(row.id);
-                      message.success('Stiker dihapus');
-                    } catch (err) {
-                      message.error(normalizeError(err).message);
-                    }
-                  }}
-                >
-                  <Button size="small" danger icon={<DeleteOutlined />} />
-                </Popconfirm>
-              </Space>
+            key: 'user',
+            label: `Unggahan pengguna (${userItems.length})`,
+            children: (
+              <Table
+                rowKey="id"
+                loading={list.isLoading}
+                dataSource={userItems}
+                pagination={{ pageSize: 50, showSizeChanger: true }}
+                columns={userColumns}
+              />
             ),
           },
         ]}
       />
 
       <Modal
-        title={editing ? 'Edit stiker' : 'Tambah stiker'}
+        title={
+          editing
+            ? editingIsUser
+              ? 'Edit stiker pengguna'
+              : 'Edit stiker resmi'
+            : 'Tambah stiker resmi'
+        }
         open={modalOpen}
         onCancel={() => setModalOpen(false)}
         onOk={() => form.submit()}
@@ -249,14 +343,16 @@ export function StickersPage() {
               Unggah ke repo images
             </Button>
           </Upload>
-          <Form.Item
-            name="category_slug"
-            label="Kategori (slug)"
-            style={{ marginTop: 16 }}
-            extra="Opsional. Kosong = tanpa kategori (hanya di tab Semua)."
-          >
-            <Input placeholder="reaksi" />
-          </Form.Item>
+          {!editingIsUser ? (
+            <Form.Item
+              name="category_slug"
+              label="Kategori (slug)"
+              style={{ marginTop: 16 }}
+              extra="Opsional. Kosong = tanpa kategori (hanya di tab Semua)."
+            >
+              <Input placeholder="reaksi" />
+            </Form.Item>
+          ) : null}
           <Form.Item
             name="sort_order"
             label="Urutan"
