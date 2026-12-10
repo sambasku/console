@@ -173,7 +173,14 @@ export function KaryaProposalDrawer({
       ? textOrDash(payload.title)
       : existingKarya?.title ?? 'Usulan karya';
 
-  const mediaKindLabel = (v: unknown) => (v === 'film' ? 'Film' : v === 'music' ? 'Musik' : textOrDash(v));
+  const mediaKindLabel = (v: unknown) =>
+    v === 'film'
+      ? 'Film'
+      : v === 'music'
+        ? 'Musik'
+        : v === 'book'
+          ? 'Buku'
+          : textOrDash(v);
 
   return (
     <Drawer
@@ -352,6 +359,16 @@ export function KaryaProposalDrawer({
                       )}
                     </Descriptions.Item>
                   </>
+                ) : null}
+                {payload.kind === 'book' ? (
+                  <Descriptions.Item label="Jenis buku">
+                    {renderWithPrev(
+                      textOrDash(payload.book_type),
+                      isEdit && existingKarya
+                        ? textOrDash(existingKarya.book_type)
+                        : undefined,
+                    )}
+                  </Descriptions.Item>
                 ) : null}
                 <Descriptions.Item label="Cover">
                   {coverUrl ? (

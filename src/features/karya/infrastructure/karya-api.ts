@@ -1,6 +1,13 @@
 import { client } from '@/shared/api/client';
 
-export type KaryaKind = 'music' | 'film';
+export type KaryaKind = 'music' | 'film' | 'book';
+
+export type KaryaBookType =
+  | 'novel'
+  | 'poetry'
+  | 'short_story'
+  | 'nonfiction'
+  | 'other';
 
 export interface KaryaCreditWire {
   role: string;
@@ -50,6 +57,7 @@ export interface KaryaWire {
   music_is_cover?: boolean;
   film_type?: string | null;
   film_runtime_min?: number | null;
+  book_type?: KaryaBookType | string | null;
   publish_status: 'draft' | 'published' | 'archived' | 'restricted';
   author_id?: string | null;
   author_username?: string | null;
@@ -71,6 +79,7 @@ export interface KaryaInput {
   music_is_cover?: boolean;
   film_type?: string | null;
   film_runtime_min?: number | null;
+  book_type?: KaryaBookType | null;
   related?: KaryaRelatedRefWire[];
 }
 
