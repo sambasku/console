@@ -39,6 +39,7 @@ interface PlaceWire {
       authorId?: string | null;
     } | null;
   }>;
+  alternative_names?: string[];
   status: PlaceStatus;
   created_at: number;
   updated_at: number | null;
@@ -85,6 +86,7 @@ function mapPlace(w: PlaceWire): Place {
           }
         : null,
     })),
+    alternativeNames: w.alternative_names ?? [],
     status: w.status,
     createdAt: w.created_at,
     updatedAt: w.updated_at,
@@ -139,6 +141,7 @@ export type PlaceInput = {
     license?: string | null;
     license_url?: string | null;
   }>;
+  alternative_names?: string[];
   images?: Array<{
     url: string;
     is_main?: boolean;
