@@ -39,12 +39,16 @@ interface FormValues {
   author_id?: string;
   related_places?: string[];
   related_usaha?: string[];
+  alternative_names?: string[];
   status: PlaceStatus;
   images?: PlaceImageDraft[];
 }
 
 const STEPS = [
-  { title: 'Identitas', fields: ['name', 'slug', 'category', 'type', 'status', 'short_description'] },
+  {
+    title: 'Identitas',
+    fields: ['name', 'slug', 'category', 'type', 'status', 'short_description', 'alternative_names'],
+  },
   { title: 'Lokasi', fields: ['region_id', 'village_id', 'lat', 'lng', 'maps_url', 'related_places', 'related_usaha'] },
   { title: 'Kontak', fields: ['hours', 'contact', 'author_id'] },
   { title: 'Foto', fields: ['images'] },
@@ -124,6 +128,7 @@ export function PlaceDrawer({
             author_id: editing.authorId ?? undefined,
             related_places: editing.related.filter((r) => r.kind === 'place').map((r) => r.slug),
             related_usaha: editing.related.filter((r) => r.kind === 'usaha').map((r) => r.slug),
+            alternative_names: editing.alternativeNames,
             status: editing.status,
             images: draftsFromPlace(editing),
           }
@@ -134,6 +139,7 @@ export function PlaceDrawer({
             type: 'sejarah',
             status: 'published',
             short_description: '',
+            alternative_names: [],
             region_id: undefined,
             village_id: undefined,
             images: [],
@@ -217,6 +223,10 @@ export function PlaceDrawer({
           ...(values.related_places ?? []).map((slug) => ({ kind: 'place' as const, slug })),
           ...(values.related_usaha ?? []).map((slug) => ({ kind: 'usaha' as const, slug })),
         ],
+        alternative_names: (values.alternative_names ?? [])
+          .map((n) => n.trim())
+          .filter(Boolean)
+          .slice(0, 10),
         status: values.status,
         images,
         sources: editing?.sources.map((s) => ({
@@ -377,6 +387,19 @@ export function PlaceDrawer({
                 label="Deskripsi singkat"
               >
                 <Input.TextArea rows={5} />
+              </Form.Item>
+              <Form.Item
+                name="alternative_names"
+                label="Nama alternatif"
+                extra="Nama sehari-hari supaya ketemu di pencarian, mis. kraton, keraton. Maksimal 10."
+              >
+                <Select
+                  mode="tags"
+                  tokenSeparators={[',']}
+                  placeholder="Ketik lalu Enter"
+                  maxCount={10}
+                  options={[]}
+                />
               </Form.Item>
             </Col>
           </Row>

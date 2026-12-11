@@ -17,6 +17,7 @@ const TOP_N = 10;
 const KIND_LABEL: Record<string, string> = {
   music: 'Musik',
   film: 'Film',
+  book: 'Buku',
 };
 
 export function KaryaViewsPage() {

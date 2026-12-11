@@ -22,6 +22,7 @@ import {
   useKaryaQueue,
 } from "../application/use-karya";
 import type {
+  AccessLinkWire,
   KaryaContributionWire,
   KaryaInput,
   KaryaWire,
@@ -31,7 +32,41 @@ import { KaryaProposalDrawer } from "./karya-proposal-drawer";
 const KIND_OPTIONS = [
   { value: "music", label: "Musik" },
   { value: "film", label: "Film" },
+  { value: "book", label: "Buku" },
 ];
+
+const BOOK_TYPE_OPTIONS = [
+  { value: "novel", label: "Novel" },
+  { value: "poetry", label: "Puisi" },
+  { value: "short_story", label: "Cerpen" },
+  { value: "nonfiction", label: "Nonfiksi" },
+  { value: "other", label: "Lainnya" },
+];
+
+function mediaKindLabel(kind: string): string {
+  if (kind === "film") return "Film";
+  if (kind === "book") return "Buku";
+  if (kind === "music") return "Musik";
+  return kind;
+}
+
+function defaultCreditRole(kind: string): string {
+  if (kind === "film") return "director";
+  if (kind === "book") return "author";
+  return "vocal";
+}
+
+function addCreditRole(kind: string): string {
+  if (kind === "film") return "cast";
+  if (kind === "book") return "translator";
+  return "feat";
+}
+
+function defaultAccessKind(kind: string): AccessLinkWire["kind"] {
+  if (kind === "film") return "watch";
+  if (kind === "book") return "read";
+  return "listen";
+}
 
 const RELATED_KIND_OPTIONS = [
   { value: "place", label: "Tempat" },
@@ -110,6 +145,7 @@ export function KaryaPage() {
             music_is_cover: row.music_is_cover,
             film_type: row.film_type,
             film_runtime_min: row.film_runtime_min,
+            book_type: (row.book_type as KaryaInput["book_type"]) ?? null,
             related: row.related_refs ?? [],
           }
         : {
@@ -119,6 +155,7 @@ export function KaryaPage() {
             credits: [{ role: "vocal", name_text: "" }],
             access_links: [],
             related: [],
+            book_type: null,
           },
     );
     setOpen(true);
@@ -154,7 +191,7 @@ export function KaryaPage() {
           pagination={false}
           columns={[
             {
-              title: "Jenis",
+              title: "Usulan",
               dataIndex: "kind",
               width: 110,
               render: (v: KaryaContributionWire["kind"]) => (
@@ -170,6 +207,16 @@ export function KaryaPage() {
                       : "Kutipan"}
                 </Tag>
               ),
+            },
+            {
+              title: "Jenis",
+              width: 80,
+              render: (_: unknown, row: KaryaContributionWire) =>
+                mediaKindLabel(
+                  typeof row.payload.kind === "string"
+                    ? row.payload.kind
+                    : "-",
+                ),
             },
             {
               title: "Pengusul",
@@ -202,7 +249,7 @@ export function KaryaPage() {
             {
               title: "Jenis",
               dataIndex: "kind",
-              render: (v: string) => (v === "film" ? "Film" : "Musik"),
+              render: (v: string) => mediaKindLabel(v),
               width: 80,
             },
             { title: "Judul", dataIndex: "title" },
@@ -262,12 +309,10 @@ export function KaryaPage() {
             <Select
               options={KIND_OPTIONS}
               onChange={(v) => {
-                form.setFieldValue(
-                  "credits",
-                  v === "film"
-                    ? [{ role: "director", name_text: "" }]
-                    : [{ role: "vocal", name_text: "" }],
-                );
+                form.setFieldValue("credits", [
+                  { role: defaultCreditRole(v), name_text: "" },
+                ]);
+                if (v !== "book") form.setFieldValue("book_type", null);
               }}
             />
           </Form.Item>
@@ -278,6 +323,15 @@ export function KaryaPage() {
           >
             <Input />
           </Form.Item>
+          {kind === "book" ? (
+            <Form.Item name="book_type" label="Jenis buku">
+              <Select
+                allowClear
+                options={BOOK_TYPE_OPTIONS}
+                placeholder="Opsional"
+              />
+            </Form.Item>
+          ) : null}
           <Form.Item name="year" label="Tahun">
             <InputNumber min={1800} max={2100} style={{ width: "100%" }} />
           </Form.Item>
@@ -418,7 +472,7 @@ export function KaryaPage() {
                     >
                       <Input
                         style={{ width: 140 }}
-                        placeholder={kind === "film" ? "director" : "vocal"}
+                        placeholder={defaultCreditRole(kind ?? "music")}
                       />
                     </Form.Item>
                     <Form.Item
@@ -455,7 +509,7 @@ export function KaryaPage() {
                   type="dashed"
                   onClick={() =>
                     add({
-                      role: kind === "film" ? "cast" : "feat",
+                      role: addCreditRole(kind ?? "music"),
                       name_text: "",
                     })
                   }
@@ -487,10 +541,12 @@ export function KaryaPage() {
                         options={[
                           { value: "listen", label: "Dengar" },
                           { value: "watch", label: "Tonton" },
+                          { value: "read", label: "Baca" },
                           ...(kind === "film"
                             ? [{ value: "trailer" as const, label: "Trailer" }]
                             : []),
                           { value: "buy", label: "Beli" },
+                          { value: "stream", label: "Stream" },
                           { value: "official", label: "Resmi" },
                           { value: "other", label: "Lainnya" },
                         ]}
@@ -525,7 +581,7 @@ export function KaryaPage() {
                   type="dashed"
                   onClick={() =>
                     add({
-                      kind: kind === "film" ? "watch" : "listen",
+                      kind: defaultAccessKind(kind ?? "music"),
                       label: "",
                       url: "",
                     })
