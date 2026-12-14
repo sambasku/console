@@ -1,3 +1,5 @@
+import type { ContentLinkRef } from '@/shared/components/related-links-field';
+
 /** Id slug di tabel `place_categories`. */
 export type PlaceCategory = string;
 export type PlaceType =
@@ -36,10 +38,7 @@ export interface PlaceImage {
   attribution: PlaceImageAttribution | null;
 }
 
-export interface PlaceRelation {
-  kind: 'place' | 'usaha';
-  slug: string;
-}
+export type PlaceRelation = ContentLinkRef;
 
 export interface Place {
   id: string;

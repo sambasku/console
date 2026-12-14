@@ -14,6 +14,7 @@ import {
 import type {
   AdminArticleDetail,
   AdminArticleListItem,
+  ArticlePayload,
   ArticlePayloadValues,
   ArticleStatus,
   ListAdminArticlesParams,
@@ -33,18 +34,9 @@ export function useAdminArticleList(params: ListAdminArticlesParams = {}) {
 export function useCreateAdminArticle() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (body: {
-      slug?: string;
-      title: string;
-      excerpt: string;
-      body_md: string;
-      category_id: string;
-      tags: string[];
-      cover_url?: string | null;
-      source_url?: string | null;
-      references_md?: string | null;
-      status?: 'draft' | 'published';
-    }) => createAdminArticleRequest(body),
+    mutationFn: (
+      body: { slug?: string } & ArticlePayload & { status?: 'draft' | 'published' },
+    ) => createAdminArticleRequest(body),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['encyclopedia', 'articles'] });
     },

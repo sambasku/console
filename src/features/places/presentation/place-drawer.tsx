@@ -22,6 +22,12 @@ import type { PlaceInput } from '../infrastructure/place-api';
 import { MapPointField } from '@/shared/map/map-point-field';
 import { SAMBAS_BIAS, SAMBAS_CENTER } from '@/shared/map/presets';
 import { PlaceImagesField, type PlaceImageDraft } from './place-images-field';
+import {
+  type ContentLinkRef,
+  RelatedLinksField,
+  mapRelatedWireToForm,
+  sanitizeRelatedForApi,
+} from '@/shared/components/related-links-field';
 
 interface FormValues {
   slug: string;
@@ -37,8 +43,7 @@ interface FormValues {
   hours?: string;
   contact?: string;
   author_id?: string;
-  related_places?: string[];
-  related_usaha?: string[];
+  related?: ContentLinkRef[];
   alternative_names?: string[];
   status: PlaceStatus;
   images?: PlaceImageDraft[];
@@ -49,7 +54,7 @@ const STEPS = [
     title: 'Identitas',
     fields: ['name', 'slug', 'category', 'type', 'status', 'short_description', 'alternative_names'],
   },
-  { title: 'Lokasi', fields: ['region_id', 'village_id', 'lat', 'lng', 'maps_url', 'related_places', 'related_usaha'] },
+  { title: 'Lokasi', fields: ['region_id', 'village_id', 'lat', 'lng', 'maps_url', 'related'] },
   { title: 'Kontak', fields: ['hours', 'contact', 'author_id'] },
   { title: 'Foto', fields: ['images'] },
 ] as const;
@@ -83,14 +88,12 @@ export function PlaceDrawer({
   onClose,
   onSaved,
   editing,
-  catalog,
   submit,
 }: {
   open: boolean;
   onClose: () => void;
   onSaved: () => void;
   editing: Place | null;
-  catalog: Array<{ slug: string; name: string }>;
   submit: (values: PlaceInput | ({ id: string } & Partial<PlaceInput>)) => Promise<unknown>;
 }) {
   const { token } = theme.useToken();
@@ -126,8 +129,7 @@ export function PlaceDrawer({
             hours: editing.hours ?? undefined,
             contact: editing.contact ?? undefined,
             author_id: editing.authorId ?? undefined,
-            related_places: editing.related.filter((r) => r.kind === 'place').map((r) => r.slug),
-            related_usaha: editing.related.filter((r) => r.kind === 'usaha').map((r) => r.slug),
+            related: mapRelatedWireToForm(editing.related),
             alternative_names: editing.alternativeNames,
             status: editing.status,
             images: draftsFromPlace(editing),
@@ -143,6 +145,7 @@ export function PlaceDrawer({
             region_id: undefined,
             village_id: undefined,
             images: [],
+            related: [],
           },
     );
   }, [open, editing, form]);
@@ -219,10 +222,7 @@ export function PlaceDrawer({
         hours: values.hours?.trim() || null,
         contact: values.contact?.trim() || null,
         author_id: values.author_id?.trim() || null,
-        related: [
-          ...(values.related_places ?? []).map((slug) => ({ kind: 'place' as const, slug })),
-          ...(values.related_usaha ?? []).map((slug) => ({ kind: 'usaha' as const, slug })),
-        ],
+        related: sanitizeRelatedForApi(values.related),
         alternative_names: (values.alternative_names ?? [])
           .map((n) => n.trim())
           .filter(Boolean)
@@ -443,23 +443,10 @@ export function PlaceDrawer({
               ) : null}
             </Col>
             <Col span={24}>
-              <Form.Item name="related_places" label="Didekat sini (tempat)">
-                <Select
-                  mode="multiple"
-                  allowClear
-                  showSearch
-                  optionFilterProp="label"
-                  options={catalog
-                    .filter((p) => p.slug !== editing?.slug)
-                    .map((p) => ({ value: p.slug, label: p.name }))}
-                  placeholder="Pilih tempat yang berdekatan"
-                />
-              </Form.Item>
-            </Col>
-            <Col span={24}>
-              <Form.Item name="related_usaha" label="Didekat sini (usaha, slug)">
-                <Select mode="tags" placeholder="Slug usaha, nanti diisi modul Usaha" />
-              </Form.Item>
+              <RelatedLinksField
+                sectionTitle="Terkait konten"
+                sectionExtra="Tautan mesh ke konten lain. Beda dari daftar wisata di modul acara."
+              />
             </Col>
             <Col span={24}>
               <Form.Item name="maps_url" label="Google Maps URL">

@@ -25,6 +25,12 @@ import { listEventGoingsRequest } from '../infrastructure/event-api';
 import { EVENT_SOURCE_TYPE_OPTIONS } from '../infrastructure/event-contribution-api';
 import { uploadEventPoster } from '../infrastructure/event-image-api';
 import type { EventGoingUser } from '../domain/event';
+import {
+  type ContentLinkRef,
+  RelatedLinksField,
+  fetchPublicContentRelated,
+  sanitizeRelatedForApi,
+} from '@/shared/components/related-links-field';
 
 interface FormValues {
   name: string;
@@ -46,6 +52,7 @@ interface FormValues {
   source_type?: EventSourceType | null;
   source_attribution?: string;
   place_ids?: string[];
+  related?: ContentLinkRef[];
 }
 
 /** `datetime-local` butuh "YYYY-MM-DDTHH:mm" (tanpa detik + offset). */
@@ -243,6 +250,7 @@ export function EventDrawer({
             source_type: editing.sourceType ?? undefined,
             source_attribution: editing.sourceAttribution ?? undefined,
             place_ids: editing.places.map((p) => p.id),
+            related: [],
           }
         : {
             name: '',
@@ -254,8 +262,24 @@ export function EventDrawer({
             ends_at: '',
             location_text: '',
             place_ids: [],
+            related: [],
           },
     );
+  }, [open, editing, form]);
+
+  useEffect(() => {
+    if (!open || !editing) return;
+    let cancelled = false;
+    void fetchPublicContentRelated(`/events/${editing.slug}`)
+      .then((related) => {
+        if (!cancelled) form.setFieldValue('related', related);
+      })
+      .catch(() => {
+        /* related opsional di form */
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [open, editing, form]);
 
   const handleFinish = async (values: FormValues) => {
@@ -297,6 +321,7 @@ export function EventDrawer({
         region_id: values.region_id?.trim() || null,
         village_id: values.village_id?.trim() || null,
         place_ids: values.place_ids ?? [],
+        related: sanitizeRelatedForApi(values.related),
         status: values.status,
       };
       if (editing) {
@@ -511,6 +536,12 @@ export function EventDrawer({
                 placeholder="Pilih wisata yang berkaitan"
               />
             </Form.Item>
+          </Col>
+          <Col span={24}>
+            <RelatedLinksField
+              sectionTitle="Terkait konten (mesh)"
+              sectionExtra="Tautan lintas modul via content_links. Wisata di atas pakai relasi acara-wisata terpisah."
+            />
           </Col>
         </Row>
 

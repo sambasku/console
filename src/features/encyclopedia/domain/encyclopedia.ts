@@ -1,3 +1,5 @@
+import type { ContentLinkRef } from '@/shared/components/related-links-field';
+
 /**
  * Domain types Ensiklopedia (console) - kontrak wire API:
  * - /api/v1/admin/encyclopedia/*
@@ -29,6 +31,7 @@ export interface ArticlePayload {
   cover_url?: string | null;
   source_url?: string | null;
   references_md?: string | null;
+  related?: ContentLinkRef[];
 }
 export type ArticlePayloadValues = Partial<ArticlePayload>;
 
@@ -64,6 +67,13 @@ export interface AdminArticleListItem {
 /** Detail artikel (extends list item + body_md). */
 export interface AdminArticleDetail extends AdminArticleListItem {
   body_md: string;
+  related?: Array<{
+    kind: string;
+    id?: string;
+    slug?: string | null;
+    title?: string;
+    cover_url?: string | null;
+  }>;
 }
 
 // ---- Revisi ----

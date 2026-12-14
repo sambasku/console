@@ -1,4 +1,5 @@
 import { client } from '@/shared/api/client';
+import type { ContentLinkRef } from '@/shared/components/related-links-field';
 
 /** Slug dari master kategori layanan (`layanan_categories`). */
 export type LayananCategory = string;
@@ -34,6 +35,7 @@ export interface LayananInput {
   address_text?: string | null;
   region_id: string;
   note?: string | null;
+  related?: ContentLinkRef[];
 }
 
 export interface LayananContributionWire {

@@ -22,7 +22,7 @@ export interface MediaExplorerModalProps {
  * Memakai GET /api/v1/share/backgrounds (publik).
  */
 export function MediaExplorerModal({ open, onClose, onSelect }: MediaExplorerModalProps) {
-  const [provider, setProvider] = useState<StockPhotoProvider>('pixabay');
+  const [provider, setProvider] = useState<StockPhotoProvider>('unsplash');
   const [query, setQuery] = useState('');
   const [activeQuery, setActiveQuery] = useState('');
   const [page, setPage] = useState(1);
@@ -211,6 +211,13 @@ export function MediaExplorerModal({ open, onClose, onSelect }: MediaExplorerMod
                     src={item.preview_url || item.url}
                     alt={item.photographer}
                     style={{ width: '100%', height: 110, objectFit: 'cover', display: 'block' }}
+                    onError={(e) => {
+                      const el = e.currentTarget;
+                      if (item.url && el.dataset.fallback !== '1') {
+                        el.dataset.fallback = '1';
+                        el.src = item.url;
+                      }
+                    }}
                   />
                   <div style={{ padding: '4px 6px' }}>
                     <Text ellipsis style={{ fontSize: 11, display: 'block' }}>

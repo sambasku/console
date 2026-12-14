@@ -1,4 +1,5 @@
 import { client } from '@/shared/api/client';
+import type { ContentLinkRef } from '@/shared/components/related-links-field';
 
 export type KaryaKind = 'music' | 'film' | 'book';
 
@@ -21,18 +22,7 @@ export interface SambasConnectionWire {
   note: string;
 }
 
-export interface KaryaRelatedRefWire {
-  kind:
-    | 'place'
-    | 'word'
-    | 'article'
-    | 'event'
-    | 'usaha'
-    | 'kreator'
-    | 'karya';
-  slug?: string | null;
-  id?: string | null;
-}
+export type KaryaRelatedRefWire = ContentLinkRef;
 
 export interface AccessLinkWire {
   kind: 'listen' | 'watch' | 'trailer' | 'buy' | 'read' | 'stream' | 'official' | 'other';

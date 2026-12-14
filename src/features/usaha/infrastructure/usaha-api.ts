@@ -1,4 +1,5 @@
 import { client } from '@/shared/api/client';
+import type { ContentLinkRef } from '@/shared/components/related-links-field';
 import type { ApiOkEnvelope } from '@/shared/api/types';
 import type {
   Usaha,
@@ -150,6 +151,7 @@ export interface UsahaInput {
   cover_url?: string | null;
   publish_status?: UsahaPublishStatus;
   operational_status?: UsahaOperationalStatus;
+  related?: ContentLinkRef[];
 }
 
 export async function createUsahaRequest(body: UsahaInput): Promise<Usaha> {
