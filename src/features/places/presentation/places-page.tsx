@@ -29,10 +29,7 @@ import { normalizeError } from "@/shared/api/error";
 import { useAuth } from "@/shared/auth/use-auth";
 import type { Place, PlaceCategory, PlaceStatus } from "../domain/place";
 import type { PlaceInput, PlaceProposal } from "../infrastructure/place-api";
-import {
-  listPendingProposals,
-  listPlacesRequest,
-} from "../infrastructure/place-api";
+import { listPendingProposals } from "../infrastructure/place-api";
 import {
   useCreatePlace,
   useDeletePlace,
