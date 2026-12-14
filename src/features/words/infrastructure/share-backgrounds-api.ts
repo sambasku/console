@@ -2,9 +2,9 @@ import { client } from '@/shared/api/client';
 import type { ApiOkEnvelope } from '@/shared/api/types';
 
 export const STOCK_PHOTO_PROVIDERS = [
+  'unsplash',
   'pixabay',
   'openverse',
-  'unsplash',
 ] as const;
 
 export type StockPhotoProvider = (typeof STOCK_PHOTO_PROVIDERS)[number];
@@ -57,7 +57,7 @@ export async function listShareBackgrounds(params: {
       ...(params.q?.trim() ? { q: params.q.trim() } : {}),
       page: params.page ?? 1,
       sort,
-      provider: params.provider ?? 'pixabay',
+      provider: params.provider ?? 'unsplash',
       limit: params.limit ?? 12,
       media: 'photo',
     },
