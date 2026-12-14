@@ -19,6 +19,12 @@ import {
 } from '../application/use-encyclopedia-articles';
 import { getArticleBySlugRequest } from '../infrastructure/encyclopedia-api';
 import type { AdminArticleListItem, ArticleStatus } from '../domain/encyclopedia';
+import {
+  type ContentLinkRef,
+  RelatedLinksField,
+  mapRelatedWireToForm,
+  sanitizeRelatedForApi,
+} from '@/shared/components/related-links-field';
 
 interface FormValues {
   title: string;
@@ -32,6 +38,7 @@ interface FormValues {
   cover_url?: string;
   status: ArticleStatus;
   change_note?: string;
+  related?: ContentLinkRef[];
 }
 
 export function ArticleDrawer({
@@ -72,6 +79,7 @@ export function ArticleDrawer({
           cover_url: detail.cover_url ?? undefined,
           status: detail.status,
           change_note: undefined,
+          related: mapRelatedWireToForm(detail.related ?? []),
         });
       }).catch(() => {
         // Fallback jika request gagal: isi field yang ada dari list item
@@ -91,6 +99,7 @@ export function ArticleDrawer({
       form.setFieldsValue({
         status: 'draft',
         category_id: categoryOptions[0]?.value,
+        related: [],
       });
     }
   }, [open, article, form, categoryOptions]);
@@ -102,6 +111,7 @@ export function ArticleDrawer({
         .split(',')
         .map((t) => t.trim().toLowerCase().replace(/[^a-z0-9-]+/g, '-'))
         .filter(Boolean);
+      const related = sanitizeRelatedForApi(values.related);
 
       if (article) {
         await updateMutation.mutateAsync({
@@ -116,6 +126,7 @@ export function ArticleDrawer({
           cover_url: values.cover_url?.trim() || null,
           status: values.status,
           change_note: values.change_note?.trim() || null,
+          related,
         });
         message.success('Artikel diperbarui');
       } else {
@@ -130,6 +141,7 @@ export function ArticleDrawer({
           source_url: values.source_url?.trim() || null,
           cover_url: values.cover_url?.trim() || null,
           status: values.status === 'archived' ? 'draft' : values.status,
+          related,
         });
         message.success('Artikel dibuat');
       }
@@ -287,6 +299,8 @@ export function ArticleDrawer({
             <Input placeholder="Mis. Melengkapi bagian sejarah abad ke-17" maxLength={300} />
           </Form.Item>
         ) : null}
+
+        <RelatedLinksField />
 
         <Flex justify="end" gap={8} style={{ marginTop: 24 }}>
           <Button onClick={onClose}>Batal</Button>

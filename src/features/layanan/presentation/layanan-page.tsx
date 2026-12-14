@@ -28,6 +28,11 @@ import type {
   LayananWire,
 } from "../infrastructure/layanan-api";
 import { LayananProposalDrawer } from "./layanan-proposal-drawer";
+import {
+  RelatedLinksField,
+  fetchPublicContentRelated,
+  sanitizeRelatedForApi,
+} from "@/shared/components/related-links-field";
 
 function phonesLabel(
   phones: { phone: string; note: string | null }[] | undefined,
@@ -74,10 +79,14 @@ export function LayananPage() {
 
   const save = async () => {
     const values = await form.validateFields();
+    const body: LayananInput = {
+      ...values,
+      related: sanitizeRelatedForApi(values.related),
+    };
     try {
       if (editing)
-        await actions.update.mutateAsync({ id: editing.id, body: values });
-      else await actions.create.mutateAsync(values);
+        await actions.update.mutateAsync({ id: editing.id, body });
+      else await actions.create.mutateAsync(body);
       setOpen(false);
       message.success(editing ? "Layanan diperbarui" : "Layanan ditayangkan");
     } catch (err) {
@@ -101,12 +110,21 @@ export function LayananPage() {
             address_text: row.address_text,
             region_id: row.region_id,
             note: row.note,
+            related: [],
           }
         : {
             category: defaultCategory,
             phones: [{ phone: "", note: null, whatsapp: null }],
+            related: [],
           },
     );
+    if (row?.slug) {
+      void fetchPublicContentRelated(`/layanan/${row.slug}`)
+        .then((related) => form.setFieldValue("related", related))
+        .catch(() => {
+          /* opsional */
+        });
+    }
     setOpen(true);
   };
 
@@ -340,6 +358,7 @@ export function LayananPage() {
           <Form.Item name="note" label="Catatan organisasi">
             <Input.TextArea rows={3} />
           </Form.Item>
+          <RelatedLinksField />
         </Form>
       </Modal>
       <LayananProposalDrawer

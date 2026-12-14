@@ -28,6 +28,10 @@ import type {
   KaryaWire,
 } from "../infrastructure/karya-api";
 import { KaryaProposalDrawer } from "./karya-proposal-drawer";
+import {
+  RelatedLinksField,
+  sanitizeRelatedForApi,
+} from "@/shared/components/related-links-field";
 
 const KIND_OPTIONS = [
   { value: "music", label: "Musik" },
@@ -68,16 +72,6 @@ function defaultAccessKind(kind: string): AccessLinkWire["kind"] {
   return "listen";
 }
 
-const RELATED_KIND_OPTIONS = [
-  { value: "place", label: "Tempat" },
-  { value: "event", label: "Acara" },
-  { value: "article", label: "Artikel" },
-  { value: "usaha", label: "Usaha" },
-  { value: "kreator", label: "Kreator" },
-  { value: "karya", label: "Karya" },
-  { value: "word", label: "Kata" },
-];
-
 const SAMBAS_TYPES = [
   { value: "creator_origin", label: "Kreator dari Sambas" },
   { value: "language", label: "Bahasa Sambas" },
@@ -116,10 +110,14 @@ export function KaryaPage() {
 
   const save = async () => {
     const values = await form.validateFields();
+    const body: KaryaInput = {
+      ...values,
+      related: sanitizeRelatedForApi(values.related),
+    };
     try {
       if (editing)
-        await actions.update.mutateAsync({ id: editing.id, body: values });
-      else await actions.create.mutateAsync(values);
+        await actions.update.mutateAsync({ id: editing.id, body });
+      else await actions.create.mutateAsync(body);
       setOpen(false);
       message.success(editing ? "Karya diperbarui" : "Karya ditayangkan");
     } catch (err) {
@@ -391,59 +389,7 @@ export function KaryaPage() {
               </>
             )}
           </Form.List>
-          <Form.List name="related">
-            {(fields, { add, remove }) => (
-              <>
-                {fields.map((field) => (
-                  <Space
-                    key={field.key}
-                    align="baseline"
-                    wrap
-                    style={{ display: "flex" }}
-                  >
-                    <Form.Item
-                      {...field}
-                      name={[field.name, "kind"]}
-                      label="Terkait"
-                      rules={[{ required: true }]}
-                    >
-                      <Select
-                        options={RELATED_KIND_OPTIONS}
-                        style={{ width: 160 }}
-                      />
-                    </Form.Item>
-                    <Form.Item
-                      {...field}
-                      name={[field.name, "slug"]}
-                      label="Slug"
-                    >
-                      <Input style={{ width: 200 }} placeholder="slug publik" />
-                    </Form.Item>
-                    <Form.Item {...field} name={[field.name, "id"]} label="ID">
-                      <Input
-                        style={{ width: 220 }}
-                        placeholder="ULID (opsional)"
-                      />
-                    </Form.Item>
-                    <Button
-                      type="link"
-                      danger
-                      onClick={() => remove(field.name)}
-                    >
-                      Hapus
-                    </Button>
-                  </Space>
-                ))}
-                <Button
-                  type="dashed"
-                  onClick={() => add({ kind: "place", slug: "" })}
-                  block
-                >
-                  Tambah terkait
-                </Button>
-              </>
-            )}
-          </Form.List>
+          <RelatedLinksField />
           <Form.List
             name="credits"
             rules={[

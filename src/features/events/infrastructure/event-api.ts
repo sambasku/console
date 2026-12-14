@@ -1,4 +1,5 @@
 import { client } from '@/shared/api/client';
+import type { ContentLinkRef } from '@/shared/components/related-links-field';
 import type {
   Event,
   EventCategoryRef,
@@ -133,6 +134,7 @@ export type EventInput = {
   region_id?: string | null;
   village_id?: string | null;
   place_ids?: string[];
+  related?: ContentLinkRef[];
   author_id?: string | null;
   status?: EventStatus;
 };

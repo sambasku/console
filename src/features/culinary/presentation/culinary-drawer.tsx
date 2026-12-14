@@ -29,6 +29,12 @@ import {
   type CuisineInput,
   type PlaceInput,
 } from '../infrastructure/culinary-api';
+import {
+  type ContentLinkRef,
+  RelatedLinksField,
+  fetchPublicContentRelated,
+  sanitizeRelatedForApi,
+} from '@/shared/components/related-links-field';
 
 export const CULINARY_PUBLISH_STATUS_OPTIONS: Array<{
   value: CulinaryPublishStatus;
@@ -204,6 +210,7 @@ interface CuisineFormValues {
   tags?: string;
   publish_status: CulinaryPublishStatus;
   images?: CuisineInput['images'];
+  related?: ContentLinkRef[];
 }
 
 interface PlaceFormValues {
@@ -268,12 +275,28 @@ export function CuisineDrawer({
           is_main: img.isMain,
           attribution: img.attribution,
         })),
+        related: [],
       });
     } else {
       form.resetFields();
-      form.setFieldsValue({ publish_status: 'published', images: [] });
+      form.setFieldsValue({ publish_status: 'published', images: [], related: [] });
     }
   }, [editing, form, open]);
+
+  useEffect(() => {
+    if (!open || !editing) return;
+    let cancelled = false;
+    void fetchPublicContentRelated(`/culinary/cuisines/${editing.slug}`)
+      .then((related) => {
+        if (!cancelled) form.setFieldValue('related', related);
+      })
+      .catch(() => {
+        /* opsional */
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [open, editing, form]);
 
   const handleFinish = async (values: CuisineFormValues) => {
     setSaving(true);
@@ -300,6 +323,7 @@ export function CuisineDrawer({
         serving_suggestion: values.serving_suggestion ?? null,
         tags: splitList(values.tags),
         publish_status: values.publish_status,
+        related: sanitizeRelatedForApi(values.related),
       };
       if (editing) {
         await submit({ id: editing.id, ...payload });
@@ -418,6 +442,8 @@ export function CuisineDrawer({
         >
           <CuisineImagesField entityId={editing?.id} />
         </Form.Item>
+
+        <RelatedLinksField />
       </Form>
     </Drawer>
   );

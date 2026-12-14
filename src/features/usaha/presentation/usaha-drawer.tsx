@@ -40,6 +40,12 @@ import {
   USAHA_CONTRIBUTION_STATUS_LABEL,
   USAHA_FIELD_LABEL,
 } from '../infrastructure/usaha-contribution-api';
+import {
+  type ContentLinkRef,
+  RelatedLinksField,
+  fetchPublicContentRelated,
+  sanitizeRelatedForApi,
+} from '@/shared/components/related-links-field';
 
 const HISTORY_STATUS_COLOR: Record<UsahaContributionStatus, string> = {
   pending: 'gold',
@@ -82,6 +88,7 @@ interface FormValues {
   website?: string;
   social_url?: string;
   cover_url?: string | null;
+  related?: ContentLinkRef[];
 }
 
 function slugify(name: string): string {
@@ -246,6 +253,7 @@ export function UsahaDrawer({
             website: editing.website ?? undefined,
             social_url: editing.socialUrl ?? undefined,
             cover_url: editing.coverUrl ?? undefined,
+            related: [],
           }
         : {
             name: '',
@@ -253,8 +261,24 @@ export function UsahaDrawer({
             kind: 'product',
             status: 'published',
             operational_status: 'unknown',
+            related: [],
           },
     );
+  }, [open, editing, form]);
+
+  useEffect(() => {
+    if (!open || !editing) return;
+    let cancelled = false;
+    void fetchPublicContentRelated(`/usaha/${editing.slug}`)
+      .then((related) => {
+        if (!cancelled) form.setFieldValue('related', related);
+      })
+      .catch(() => {
+        /* related opsional */
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [open, editing, form]);
 
   const handleFinish = async (values: FormValues) => {
@@ -289,6 +313,7 @@ export function UsahaDrawer({
         cover_url: values.cover_url ?? null,
         publish_status: values.status,
         operational_status: values.operational_status,
+        related: sanitizeRelatedForApi(values.related),
       };
       if (editing) {
         await submit({ id: editing.id, ...payload });
@@ -473,6 +498,8 @@ export function UsahaDrawer({
             </Form.Item>
           </Col>
         </Row>
+
+        <RelatedLinksField />
       </Form>
 
       {editing ? <UsahaChangeHistory usahaId={editing.id} /> : null}

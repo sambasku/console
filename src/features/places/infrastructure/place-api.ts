@@ -16,7 +16,7 @@ interface PlaceWire {
   hours: string | null;
   contact: string | null;
   author_id: string | null;
-  related?: Array<{ kind: 'place' | 'usaha'; slug: string }>;
+  related?: Array<{ kind: string; slug?: string | null; id?: string | null }>;
   sources: Array<{
     name: string;
     type: string;
@@ -61,7 +61,11 @@ function mapPlace(w: PlaceWire): Place {
     hours: w.hours,
     contact: w.contact,
     authorId: w.author_id,
-    related: (w.related ?? []).map((r) => ({ kind: r.kind, slug: r.slug })),
+    related: (w.related ?? []).map((r) => ({
+      kind: r.kind as PlaceRelation['kind'],
+      slug: r.slug ?? undefined,
+      id: r.id ?? undefined,
+    })),
     sources: w.sources.map((s) => ({
       name: s.name,
       type: s.type,

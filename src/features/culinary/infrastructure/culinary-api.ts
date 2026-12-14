@@ -1,4 +1,5 @@
 import { client } from '@/shared/api/client';
+import type { ContentLinkRef } from '@/shared/components/related-links-field';
 import type { ApiOkEnvelope } from '@/shared/api/types';
 import type {
   Cuisine,
@@ -245,6 +246,7 @@ export interface CuisineInput {
     license_url?: string | null;
   }>;
   publish_status?: CulinaryPublishStatus;
+  related?: ContentLinkRef[];
 }
 
 export interface PlaceInput {

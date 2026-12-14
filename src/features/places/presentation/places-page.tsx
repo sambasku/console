@@ -8,7 +8,6 @@ import {
   PlusOutlined,
   ReloadOutlined,
 } from "@ant-design/icons";
-import { useQuery } from "@tanstack/react-query";
 import {
   Alert,
   App as AntdApp,
@@ -149,13 +148,6 @@ export function PlacesPage() {
   const [viewDays, setViewDays] = useState<number | "all">(30);
   const [pageTab, setPageTab] = useState<"list" | "proposals">("list");
   const views = usePlaceViews(viewDays === "all" ? undefined : viewDays);
-
-  const catalog = useQuery({
-    queryKey: ["places", "name-catalog"],
-    queryFn: ({ signal }) => listPlacesRequest({ limit: 500 }, signal),
-    enabled: drawerOpen && canManage,
-    staleTime: 60_000,
-  });
 
   const regionName = useMemo(() => {
     const map = new Map<string, string>();
@@ -437,10 +429,6 @@ export function PlacesPage() {
       <PlaceDrawer
         open={drawerOpen}
         editing={editing}
-        catalog={(catalog.data?.items ?? list.items).map((p) => ({
-          slug: p.slug,
-          name: p.name,
-        }))}
         onClose={() => setDrawerOpen(false)}
         onSaved={() => list.refetch()}
         submit={async (values) => {
