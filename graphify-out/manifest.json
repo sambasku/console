@@ -2562,9 +2562,9 @@
     "semantic_hash": ""
   },
   "src/features/encyclopedia/application/use-encyclopedia-articles.ts": {
-    "mtime": 1793943906.0032454,
-    "seen": 1796311707.712565,
-    "ast_hash": "f3fbe42d0a90159801effa29cdfa1119",
+    "mtime": 1797255241.0272171,
+    "seen": 1797255260.726521,
+    "ast_hash": "a3373ae86ce19b34e56c49466f36e017",
     "semantic_hash": ""
   },
   "src/features/encyclopedia/domain/encyclopedia.ts": {

@@ -24,9 +24,9 @@
     "semantic_hash": ""
   },
   "src/app/router.tsx": {
-    "mtime": 1796311688.7252123,
-    "seen": 1796311707.712474,
-    "ast_hash": "0c202e37af8b21c4fdef5a483f43c393",
+    "mtime": 1796453412.4747822,
+    "seen": 1797254964.976299,
+    "ast_hash": "3c1532fecfd9788838bc464a9a825f89",
     "semantic_hash": ""
   },
   "src/features/abuse/application/use-abuse.ts": {
@@ -900,15 +900,15 @@
     "semantic_hash": ""
   },
   "src/features/places/domain/place.ts": {
-    "mtime": 1794128898.2244165,
-    "seen": 1796311707.7126179,
-    "ast_hash": "1e64f72a63393979ff24337a68385991",
+    "mtime": 1797214245.7303658,
+    "seen": 1797254964.976449,
+    "ast_hash": "f9eb03eb1d5c63f66ba07f0bbd5e7331",
     "semantic_hash": ""
   },
   "src/features/places/infrastructure/place-api.ts": {
-    "mtime": 1793865292.3519833,
-    "seen": 1796311707.712619,
-    "ast_hash": "6b502d27c7115a05dd0df4928e98093c",
+    "mtime": 1797214218.7587707,
+    "seen": 1797254964.976449,
+    "ast_hash": "671a2f3bf8e36ed68978e71908eea669",
     "semantic_hash": ""
   },
   "src/features/places/infrastructure/place-image-api.ts": {
@@ -918,9 +918,9 @@
     "semantic_hash": ""
   },
   "src/features/places/presentation/place-drawer.tsx": {
-    "mtime": 1795695588.7365081,
-    "seen": 1796311707.712619,
-    "ast_hash": "e069ed3a4185eccf99860116c33b1b98",
+    "mtime": 1797214233.3022792,
+    "seen": 1797254964.97645,
+    "ast_hash": "4f02aafa2c14bd3f8a75bcd527b5d3f3",
     "semantic_hash": ""
   },
   "src/features/places/presentation/place-images-field.tsx": {
@@ -936,9 +936,9 @@
     "semantic_hash": ""
   },
   "src/features/places/presentation/places-page.tsx": {
-    "mtime": 1795961850.50752,
-    "seen": 1796311707.7126222,
-    "ast_hash": "7958f2253667e87e31c8c5b17f164970",
+    "mtime": 1797254955.2843482,
+    "seen": 1797254964.976452,
+    "ast_hash": "8661064c0bf4aea0e7cd3507090abecc",
     "semantic_hash": ""
   },
   "src/features/play-analytics/application/play-provider-state.ts": {
@@ -1896,9 +1896,9 @@
     "semantic_hash": ""
   },
   "src/features/words/infrastructure/share-backgrounds-api.ts": {
-    "mtime": 1791453386.7616704,
-    "seen": 1792518473.2584739,
-    "ast_hash": "13928327afd6bf807f230a9726d7908c",
+    "mtime": 1797212337.9920459,
+    "seen": 1797254964.97656,
+    "ast_hash": "a7623931a128a733067d29881b77c439",
     "semantic_hash": ""
   },
   "src/features/words/infrastructure/word-api.ts": {
@@ -1968,9 +1968,9 @@
     "semantic_hash": ""
   },
   "src/features/words/presentation/media-explorer-modal.tsx": {
-    "mtime": 1791453386.7636337,
-    "seen": 1792518473.258479,
-    "ast_hash": "abddbccfff8dd5902272c2d915988d7b",
+    "mtime": 1797212372.5561333,
+    "seen": 1797254964.976566,
+    "ast_hash": "bc6551ba5b613082d22a2f36ee144eec",
     "semantic_hash": ""
   },
   "src/features/words/presentation/word-comma-splits-panel.tsx": {
@@ -2214,9 +2214,9 @@
     "semantic_hash": ""
   },
   "src/shared/layouts/console-layout.tsx": {
-    "mtime": 1796311642.0307894,
-    "seen": 1796311707.7127612,
-    "ast_hash": "c8098e54c189865d362254ed37761811",
+    "mtime": 1796453415.3382406,
+    "seen": 1797254964.976595,
+    "ast_hash": "f9bdc1209bb354fd202d69727fa06788",
     "semantic_hash": ""
   },
   "src/shared/layouts/not-found-page.tsx": {
@@ -2466,9 +2466,9 @@
     "semantic_hash": ""
   },
   "src/features/achievements/presentation/achievement-drawer.tsx": {
-    "mtime": 1795679972.3239229,
-    "seen": 1796311707.712482,
-    "ast_hash": "36efb0c89b4fe1e761048ef777162f51",
+    "mtime": 1796621742.156793,
+    "seen": 1797254964.976307,
+    "ast_hash": "742333855cedf37a87d886adeaae07b4",
     "semantic_hash": ""
   },
   "src/features/achievements/presentation/achievements-page.tsx": {
@@ -2508,9 +2508,9 @@
     "semantic_hash": ""
   },
   "src/features/culinary/infrastructure/culinary-api.ts": {
-    "mtime": 1795071267.7040896,
-    "seen": 1796311707.712543,
-    "ast_hash": "d1cfe5f3a2e753ea0af7b29df5be01a3",
+    "mtime": 1797214340.8119771,
+    "seen": 1797254964.9763699,
+    "ast_hash": "c9e150db98103412bb96e9fd7eabf2b2",
     "semantic_hash": ""
   },
   "src/features/culinary/infrastructure/culinary-contribution-api.ts": {
@@ -2538,9 +2538,9 @@
     "semantic_hash": ""
   },
   "src/features/culinary/presentation/culinary-drawer.tsx": {
-    "mtime": 1795707011.3526409,
-    "seen": 1796311707.712545,
-    "ast_hash": "2a222f13370a14df37349aa3f506e76e",
+    "mtime": 1797214362.4857306,
+    "seen": 1797254964.976373,
+    "ast_hash": "f3b6a77102b7db1fce07580a122ff362",
     "semantic_hash": ""
   },
   "src/features/culinary/presentation/culinary-page.tsx": {
@@ -2568,9 +2568,9 @@
     "semantic_hash": ""
   },
   "src/features/encyclopedia/domain/encyclopedia.ts": {
-    "mtime": 1793865292.4006934,
-    "seen": 1796311707.712566,
-    "ast_hash": "85ddecbc945711eab66c80f2f1a80995",
+    "mtime": 1797214273.1779275,
+    "seen": 1797254964.976392,
+    "ast_hash": "b86eaba18f2b61977a731018ac8e9b16",
     "semantic_hash": ""
   },
   "src/features/encyclopedia/infrastructure/encyclopedia-api.ts": {
@@ -2580,9 +2580,9 @@
     "semantic_hash": ""
   },
   "src/features/encyclopedia/presentation/article-drawer.tsx": {
-    "mtime": 1793943605.7341583,
-    "seen": 1796311707.712567,
-    "ast_hash": "7fb44cdba9829f31b0b636f371bc3ced",
+    "mtime": 1797214288.713819,
+    "seen": 1797254964.976393,
+    "ast_hash": "94b0661dc69bdfe22b479bb90d90314a",
     "semantic_hash": ""
   },
   "src/features/encyclopedia/presentation/article-revisions-drawer.tsx": {
@@ -2634,9 +2634,9 @@
     "semantic_hash": ""
   },
   "src/features/events/infrastructure/event-api.ts": {
-    "mtime": 1795119571.3711598,
-    "seen": 1796311707.7125719,
-    "ast_hash": "0bd742536a5c6b8273136f32e3bee782",
+    "mtime": 1797214305.2289162,
+    "seen": 1797254964.9763992,
+    "ast_hash": "534c2bfe2e9764a9557c902e1ab0bafe",
     "semantic_hash": ""
   },
   "src/features/events/infrastructure/event-contribution-api.ts": {
@@ -2652,9 +2652,9 @@
     "semantic_hash": ""
   },
   "src/features/events/presentation/event-drawer.tsx": {
-    "mtime": 1795119571.372178,
-    "seen": 1796311707.712574,
-    "ast_hash": "c52fb6a0a9b21f8562b1e295e591f7af",
+    "mtime": 1797214323.481455,
+    "seen": 1797254964.9764009,
+    "ast_hash": "3f40949d39b03e2c9fe82801dc7ce04a",
     "semantic_hash": ""
   },
   "src/features/events/presentation/event-proposal-drawer.tsx": {
@@ -2766,9 +2766,9 @@
     "semantic_hash": ""
   },
   "src/features/usaha/infrastructure/usaha-api.ts": {
-    "mtime": 1795071264.0293515,
-    "seen": 1796311707.712652,
-    "ast_hash": "79c11f90bfc8cb88ec515e6b4dd44ad6",
+    "mtime": 1797214306.3247106,
+    "seen": 1797254964.9764879,
+    "ast_hash": "5b1befc2f88adabed8de0ddee7dac57a",
     "semantic_hash": ""
   },
   "src/features/usaha/infrastructure/usaha-contribution-api.ts": {
@@ -2796,9 +2796,9 @@
     "semantic_hash": ""
   },
   "src/features/usaha/presentation/usaha-drawer.tsx": {
-    "mtime": 1795695638.1842701,
-    "seen": 1796311707.712654,
-    "ast_hash": "5d8ca04caf674af0960f78bffa6d6971",
+    "mtime": 1797214332.6797886,
+    "seen": 1797254964.976491,
+    "ast_hash": "d2bb02bf15d2be9d2b76b6679629ab3f",
     "semantic_hash": ""
   },
   "src/features/usaha/presentation/usaha-page.tsx": {
@@ -3078,9 +3078,9 @@
     "semantic_hash": ""
   },
   "src/features/content-reports/infrastructure/content-report-api.ts": {
-    "mtime": 1796306671.2410054,
-    "seen": 1796311707.712528,
-    "ast_hash": "b682af63473ca44713c3d14309667841",
+    "mtime": 1796311733.525485,
+    "seen": 1797254964.976356,
+    "ast_hash": "94506ce2bab0b95209103394a9674609",
     "semantic_hash": ""
   },
   "src/features/content-reports/presentation/content-reports-page.tsx": {
@@ -3180,27 +3180,27 @@
     "semantic_hash": ""
   },
   "src/features/karya/infrastructure/karya-api.ts": {
-    "mtime": 1796139329.3109272,
-    "seen": 1796311707.712587,
-    "ast_hash": "002846849da9cfd85989df468f927625",
+    "mtime": 1797214198.4262946,
+    "seen": 1797254964.976414,
+    "ast_hash": "2353c491d95683d805acb1547351548b",
     "semantic_hash": ""
   },
   "src/features/karya/presentation/karya-page.tsx": {
-    "mtime": 1795961872.3990178,
-    "seen": 1796311707.712587,
-    "ast_hash": "c41b2a4ab21a18823f7cfae2381343a7",
+    "mtime": 1797214204.848885,
+    "seen": 1797254964.976415,
+    "ast_hash": "7fa31af462fa3df2b2e9f8840efc63c5",
     "semantic_hash": ""
   },
   "src/features/karya/presentation/karya-proposal-drawer.tsx": {
-    "mtime": 1795778947.2750816,
-    "seen": 1796311707.712587,
-    "ast_hash": "6f1191ae51d9e933ae6f6f868eb43f5e",
+    "mtime": 1796919657.976311,
+    "seen": 1797254964.976415,
+    "ast_hash": "6d75a970b3e0882b3c63b1eee48e961e",
     "semantic_hash": ""
   },
   "src/features/karya/presentation/karya-views-page.tsx": {
-    "mtime": 1796139341.6623487,
-    "seen": 1796311707.712588,
-    "ast_hash": "1e85652c9becdf9db8f8075bd4fecb80",
+    "mtime": 1796919658.5604405,
+    "seen": 1797254964.976416,
+    "ast_hash": "2ea2b315bb3258cc27a32bb341692c22",
     "semantic_hash": ""
   },
   "src/features/layanan/application/layanan-views-mappers.ts": {
@@ -3228,9 +3228,9 @@
     "semantic_hash": ""
   },
   "src/features/layanan/infrastructure/layanan-api.ts": {
-    "mtime": 1795858853.5006955,
-    "seen": 1796311707.71259,
-    "ast_hash": "ebe2c7710ab600d71659b7ebcc7b707a",
+    "mtime": 1797214341.3033862,
+    "seen": 1797254964.976418,
+    "ast_hash": "882869029bf766e84609f8caf0821ee3",
     "semantic_hash": ""
   },
   "src/features/layanan/presentation/layanan-categories-page.tsx": {
@@ -3240,9 +3240,9 @@
     "semantic_hash": ""
   },
   "src/features/layanan/presentation/layanan-page.tsx": {
-    "mtime": 1795961875.352775,
-    "seen": 1796311707.7125912,
-    "ast_hash": "c02b7eb19ae02d53cfa7f5802d792aa1",
+    "mtime": 1797214358.8236847,
+    "seen": 1797254964.976419,
+    "ast_hash": "cdc2305cdb0e4f47a7ac2e758ebb5ad6",
     "semantic_hash": ""
   },
   "src/features/layanan/presentation/layanan-proposal-drawer.tsx": {
@@ -3402,9 +3402,9 @@
     "semantic_hash": ""
   },
   "src/features/stickers/domain/sticker.ts": {
-    "mtime": 1795004369.6248434,
-    "seen": 1796311707.712642,
-    "ast_hash": "979ad4477c4db2c27952b3a7197a81c2",
+    "mtime": 1796622491.0903938,
+    "seen": 1797254964.976474,
+    "ast_hash": "4f0f661e0a04afd0a8042242fa4921e2",
     "semantic_hash": ""
   },
   "src/features/stickers/infrastructure/sticker-api.ts": {
@@ -3414,9 +3414,9 @@
     "semantic_hash": ""
   },
   "src/features/stickers/presentation/stickers-page.tsx": {
-    "mtime": 1795004376.7120783,
-    "seen": 1796311707.7126431,
-    "ast_hash": "5562e6f7fcb5aad1f001ef419b40a8ec",
+    "mtime": 1796622490.9948368,
+    "seen": 1797254964.9764748,
+    "ast_hash": "8b61df4af1bf845632497225c739f13b",
     "semantic_hash": ""
   },
   "src/features/translations/application/use-translations.ts": {
@@ -3555,6 +3555,54 @@
     "mtime": 1793941991.697891,
     "seen": 1796311707.712778,
     "ast_hash": "e873ee0ecf3ead9dd8b51227dc20beb8",
+    "semantic_hash": ""
+  },
+  "src/features/tutur-adat/domain/tutur-adat.ts": {
+    "mtime": 1796455640.0566761,
+    "seen": 1797254964.976481,
+    "ast_hash": "f47d257922db4cb5b19545c50435444f",
+    "semantic_hash": ""
+  },
+  "src/features/tutur-adat/infrastructure/tutur-adat-api.ts": {
+    "mtime": 1796455651.1417422,
+    "seen": 1797254964.9764822,
+    "ast_hash": "130a2db785da963a6d69d728c4020729",
+    "semantic_hash": ""
+  },
+  "src/features/tutur-adat/presentation/entry-drawer.tsx": {
+    "mtime": 1796453400.8178341,
+    "seen": 1797254964.976483,
+    "ast_hash": "7e0db991c928a580c0b3d92c4964bf68",
+    "semantic_hash": ""
+  },
+  "src/features/tutur-adat/presentation/entry-revisions-drawer.tsx": {
+    "mtime": 1796455656.3235557,
+    "seen": 1797254964.976483,
+    "ast_hash": "2763c66655b38b288ea1d3959bf4fdfe",
+    "semantic_hash": ""
+  },
+  "src/features/tutur-adat/presentation/tutur-adat-contributions-page.tsx": {
+    "mtime": 1796453444.7882066,
+    "seen": 1797254964.976484,
+    "ast_hash": "572395f631f04e827c9012a2b459163d",
+    "semantic_hash": ""
+  },
+  "src/features/tutur-adat/presentation/tutur-adat-page.tsx": {
+    "mtime": 1796455664.5534515,
+    "seen": 1797254964.976484,
+    "ast_hash": "ae0a62a1b3e9be5909ee24a608ba5f5f",
+    "semantic_hash": ""
+  },
+  "src/features/tutur-adat/presentation/tutur-adat-reports-page.tsx": {
+    "mtime": 1796453395.9997308,
+    "seen": 1797254964.976485,
+    "ast_hash": "0614b2be3a789705b4933b577794ed12",
+    "semantic_hash": ""
+  },
+  "src/shared/components/related-links-field.tsx": {
+    "mtime": 1797214187.117568,
+    "seen": 1797254964.976589,
+    "ast_hash": "afc0dffc7777e522fc29c4e06cd264f5",
     "semantic_hash": ""
   }
 }
