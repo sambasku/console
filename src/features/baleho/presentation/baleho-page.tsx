@@ -328,7 +328,8 @@ export function BalehoPage() {
     },
     {
       title: 'Aksi',
-      width: 320,
+      width: 360,
+      fixed: 'right' as const,
       render: (_: unknown, row: BalehoPlacementWire) => (
         <Space wrap size="small">
           {row.status === 'pending_review' && (
@@ -407,7 +408,6 @@ export function BalehoPage() {
           {row.status === 'live' && (
             <Button
               size="small"
-              danger
               loading={actions.pause.isPending}
               onClick={() => {
                 modal.confirm({
@@ -450,6 +450,31 @@ export function BalehoPage() {
                 Pause kedaluwarsa
               </Typography.Text>
             )}
+          {(row.status === 'live' || row.status === 'paused') && (
+            <Button
+              size="small"
+              danger
+              loading={actions.forceStop.isPending}
+              onClick={() => {
+                modal.confirm({
+                  title: 'Berhentikan paksa?',
+                  content:
+                    'Konten dihentikan, slot dilepas, dan tidak bisa ditayangkan ulang. Pause saja kalau mau sembunyikan sementara tanpa melepas slot.',
+                  okText: 'Berhentikan paksa',
+                  okButtonProps: { danger: true },
+                  onOk: () =>
+                    run('Dihentikan paksa', () =>
+                      actions.forceStop.mutateAsync({
+                        id: row.id,
+                        reason: 'admin_force_stop',
+                      }),
+                    ),
+                });
+              }}
+            >
+              Berhentikan paksa
+            </Button>
+          )}
         </Space>
       ),
     },
@@ -460,9 +485,9 @@ export function BalehoPage() {
       <PageHeader title="Baleho" />
       <Typography.Paragraph type="secondary">
         Moderasi pesanan slide 1 (admin/root). Setujui → email + WA instruksi
-        bayar. Pause menyembunyikan konten tanpa melepas slot; selama masa
-        berlaku belum habis bisa ditayangkan ulang. Preview bukti bayar hanya
-        admin/root.
+        bayar. Pause menyembunyikan konten tanpa melepas slot (bisa ditayangkan
+        ulang). Berhentikan paksa mengakhiri tayang + melepas slot. Preview
+        bukti bayar hanya admin/root.
       </Typography.Paragraph>
       <Table
         rowKey="id"
@@ -471,6 +496,7 @@ export function BalehoPage() {
         dataSource={list.data ?? []}
         columns={columns}
         pagination={{ pageSize: 50 }}
+        scroll={{ x: 'max-content' }}
       />
       <Modal
         title="Tandai lunas"

@@ -91,6 +91,13 @@ export async function resumeBaleho(id: string): Promise<void> {
   await client.post(`/admin/baleho/placements/${id}/resume`);
 }
 
+export async function forceStopBaleho(
+  id: string,
+  reason?: string,
+): Promise<void> {
+  await client.post(`/admin/baleho/placements/${id}/force-stop`, { reason });
+}
+
 /** Byte bukti bayar (root/admin). Caller wajib revokeObjectURL setelah tutup popup. */
 export async function fetchPaymentProofBlob(id: string): Promise<string> {
   const res = await client.get<Blob>(

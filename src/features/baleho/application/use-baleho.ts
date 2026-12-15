@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   approveBaleho,
+  forceStopBaleho,
   listAdminBaleho,
   markPaidBaleho,
   pauseBaleho,
@@ -49,6 +50,11 @@ export function useBalehoMutations() {
     }),
     resume: useMutation({
       mutationFn: (id: string) => resumeBaleho(id),
+      onSuccess: invalidate,
+    }),
+    forceStop: useMutation({
+      mutationFn: ({ id, reason }: { id: string; reason?: string }) =>
+        forceStopBaleho(id, reason),
       onSuccess: invalidate,
     }),
   };
