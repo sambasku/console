@@ -112,7 +112,6 @@ function ProviderLogoField({
 }
 
 interface MasterFormValues {
-  slug: string;
   provider_id: string;
   enabled: boolean;
   chart_type: StatisticChartType;
@@ -219,7 +218,6 @@ export function StatisticsPage() {
   const openEditMaster = (row: DataStatisticItem) => {
     setEditingMaster(row);
     masterForm.setFieldsValue({
-      slug: row.slug,
       provider_id: row.providerId,
       enabled: row.enabled,
       chart_type: row.chartType,
@@ -245,7 +243,6 @@ export function StatisticsPage() {
       if (editingMaster) {
         await updateMaster.mutateAsync({
           id: editingMaster.id,
-          slug: values.slug.trim(),
           provider_id: values.provider_id,
           enabled: values.enabled,
           chart_type: values.chart_type,
@@ -260,7 +257,6 @@ export function StatisticsPage() {
         message.success('Master diperbarui');
       } else {
         await createMaster.mutateAsync({
-          slug: values.slug.trim(),
           provider_id: values.provider_id,
           enabled: values.enabled,
           chart_type: values.chart_type,
@@ -456,8 +452,13 @@ export function StatisticsPage() {
         destroyOnHidden
       >
         <Form layout="vertical" form={masterForm} onFinish={(v) => void saveMaster(v)}>
-          <Form.Item name="slug" label="Slug" rules={[{ required: true }]}>
-            <Input disabled={Boolean(editingMaster)} />
+          <Form.Item
+            name="metadata_title"
+            label="Judul metadata"
+            rules={[{ required: true }]}
+            extra="Slug publik dibuat dari judul ini."
+          >
+            <Input />
           </Form.Item>
           <Form.Item name="provider_id" label="Provider" rules={[{ required: true }]}>
             <Select options={providerOptions} />
@@ -476,9 +477,6 @@ export function StatisticsPage() {
             <Select options={[{ value: 1, label: '1' }]} />
           </Form.Item>
           <Form.Item name="source_url" label="Source URL" rules={[{ required: true, type: 'url' }]}>
-            <Input />
-          </Form.Item>
-          <Form.Item name="metadata_title" label="Judul metadata" rules={[{ required: true }]}>
             <Input />
           </Form.Item>
           <Form.Item

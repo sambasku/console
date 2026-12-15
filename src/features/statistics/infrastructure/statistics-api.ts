@@ -121,7 +121,6 @@ export async function listStatisticsRequest(signal?: AbortSignal): Promise<DataS
 }
 
 export async function createStatisticRequest(body: {
-  slug: string;
   provider_id: string;
   enabled?: boolean;
   chart_type: StatisticChartType;
@@ -140,7 +139,6 @@ export async function createStatisticRequest(body: {
 export async function updateStatisticRequest(
   id: string,
   body: {
-    slug?: string;
     provider_id?: string;
     enabled?: boolean;
     chart_type?: StatisticChartType;
