@@ -159,6 +159,7 @@ type SystemRoute = keyof typeof SYSTEM_ROUTES;
 type TopRoute =
   | '/comments'
   | '/chat-moderation'
+  | '/statistics'
   | '/achievements'
   | '/stickers'
   | '/profile-covers'
@@ -220,6 +221,7 @@ const BREADCRUMB_LABELS: Record<string, string> = {
   'tutur-adat': 'Tutur Adat',
   categories: 'Kategori',
   regions: 'Wilayah',
+  statistics: 'Statistik',
   places: 'Wisata',
   events: 'Acara',
   'usaha-categories': 'Kategori usaha',
@@ -367,6 +369,7 @@ export function ConsoleLayout() {
     // Endpoint salinan moderasi chat = admin/root saja.
     if (canManageUsers) {
       items.push({ key: '/chat-moderation', icon: <MessageOutlined />, label: 'Moderasi chat' });
+      items.push({ key: '/statistics', icon: <LineChartOutlined />, label: 'Statistik' });
     }
     if (canModerateContent) {
       items.push({

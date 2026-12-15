@@ -1,0 +1,34 @@
+export type StatisticChartType = 'line' | 'bar_vertical' | 'bar_horizontal' | 'pie';
+
+export interface DataProviderItem {
+  id: string;
+  name: string;
+  url: string;
+  logoUrl: string | null;
+  description: string | null;
+  createdAt: number;
+  updatedAt: number | null;
+}
+
+export interface DataStatisticItem {
+  id: string;
+  slug: string;
+  providerId: string;
+  enabled: boolean;
+  chartType: StatisticChartType;
+  mapVersion: number;
+  sourceAdapter: string;
+  sourceUrl: string;
+  rowsPath: string;
+  metadataTitle: string;
+  titleTemplate: string;
+  astJson: string;
+  createdAt: number;
+  updatedAt: number | null;
+  provider: {
+    name: string;
+    url: string;
+    logoUrl: string | null;
+    description: string | null;
+  };
+}

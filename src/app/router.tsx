@@ -85,6 +85,7 @@ import { TuturAdatPage } from '@/features/tutur-adat/presentation/tutur-adat-pag
 import { TuturAdatReportsPage } from '@/features/tutur-adat/presentation/tutur-adat-reports-page';
 import { RegionsPage } from '@/features/regions/presentation/regions-page';
 import { PlaceCategoriesPage } from '@/features/place-categories/presentation/place-categories-page';
+import { StatisticsPage } from '@/features/statistics/presentation/statistics-page';
 import { WordGroupsPage } from '@/features/word-groups/presentation/word-groups-page';
 import { ProfilePage } from '@/features/profile/presentation/pages/profile-page';
 import { LegalPage } from '@/features/legal/presentation/legal-page';
@@ -454,6 +455,12 @@ const regionsRoute = createRoute({
   component: RegionsPage,
 });
 
+const statisticsRoute = createRoute({
+  getParentRoute: () => consoleLayoutRoute,
+  path: '/statistics',
+  component: StatisticsPage,
+});
+
 const placesRoute = createRoute({
   getParentRoute: () => consoleLayoutRoute,
   path: '/places',
@@ -804,6 +811,7 @@ const routeTree = rootRoute.addChildren([
     wordOfDayManageRoute,
     categoriesRoute,
     regionsRoute,
+    statisticsRoute,
     placesRoute,
     placeViewsRoute,
     eventsRoute,
