@@ -315,10 +315,6 @@ export function StatisticsPage() {
           </Space>
         }
       />
-      <Typography.Paragraph type="secondary" style={{ marginTop: 0 }}>
-        Tempel <code>ast_json</code> mentah (map v1). Acuan:{' '}
-        <code>docs/STATISTIC_AST_BOOK.md</code>. Tanpa AST builder.
-      </Typography.Paragraph>
 
       <Tabs
         items={[
