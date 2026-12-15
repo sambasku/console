@@ -41,6 +41,8 @@ interface FormValues {
   slug: string;
   name: string;
   code?: string;
+  adm3Code?: string;
+  adm4Code?: string;
   lat?: number | null;
   lng?: number | null;
   status: Region['status'];
@@ -83,6 +85,8 @@ export function RegionsPage() {
       slug: '',
       name: '',
       code: undefined,
+      adm3Code: undefined,
+      adm4Code: undefined,
       lat: null,
       lng: null,
       status: 'published',
@@ -98,6 +102,8 @@ export function RegionsPage() {
       slug: '',
       name: '',
       code: undefined,
+      adm3Code: selectedKec?.adm3Code ?? undefined,
+      adm4Code: undefined,
       lat: null,
       lng: null,
       status: 'published',
@@ -112,6 +118,8 @@ export function RegionsPage() {
       slug: row.slug,
       name: row.name,
       code: row.code ?? undefined,
+      adm3Code: row.adm3Code ?? undefined,
+      adm4Code: row.adm4Code ?? undefined,
       lat: row.lat,
       lng: row.lng,
       status: row.status,
@@ -127,6 +135,13 @@ export function RegionsPage() {
           id: editing.id,
           name: values.name.trim(),
           code: values.code?.trim() || null,
+          adm1_code: '61',
+          adm2_code: '61.01',
+          adm3_code:
+            editing.type === 'desa'
+              ? editing.adm3Code
+              : values.adm3Code?.trim() || null,
+          adm4_code: editing.type === 'desa' ? values.adm4Code?.trim() || null : null,
           lat: values.lat ?? null,
           lng: values.lng ?? null,
           status: values.status,
@@ -140,6 +155,10 @@ export function RegionsPage() {
           type: 'desa',
           parent_id: kecamatanId,
           code: values.code?.trim() || null,
+          adm1_code: '61',
+          adm2_code: '61.01',
+          adm3_code: selectedKec.adm3Code,
+          adm4_code: values.adm4Code?.trim() || null,
           lat: values.lat ?? null,
           lng: values.lng ?? null,
           status: values.status,
@@ -151,6 +170,9 @@ export function RegionsPage() {
           name: values.name.trim(),
           type: 'kecamatan',
           parent_id: null,
+          adm1_code: '61',
+          adm2_code: '61.01',
+          adm3_code: values.adm3Code?.trim() || null,
           lat: values.lat ?? null,
           lng: values.lng ?? null,
           status: values.status,
@@ -336,11 +358,26 @@ export function RegionsPage() {
           <Form.Item name="name" label="Nama" rules={[{ required: true, message: 'Wajib diisi' }]}>
             <Input />
           </Form.Item>
+          <Form.Item label="Kode provinsi">
+            <Input value="61" disabled />
+          </Form.Item>
+          <Form.Item label="Kode kabupaten">
+            <Input value="61.01" disabled />
+          </Form.Item>
           {creatingDesa || editing?.type === 'desa' ? (
-            <Form.Item name="code" label="Kode BPS (10 digit)">
-              <Input maxLength={10} />
+            <>
+              <Form.Item name="code" label="Kode BPS (10 digit)">
+                <Input maxLength={10} />
+              </Form.Item>
+              <Form.Item name="adm4Code" label="Kode desa">
+                <Input maxLength={13} placeholder="61.01.19.2004" />
+              </Form.Item>
+            </>
+          ) : (
+            <Form.Item name="adm3Code" label="Kode kecamatan">
+              <Input maxLength={8} placeholder="61.01.19" />
             </Form.Item>
-          ) : null}
+          )}
           <Typography.Text>Lokasi</Typography.Text>
           <div style={{ marginTop: 8 }}>
             <MapPointField defaultCenter={SAMBAS_CENTER} bias={SAMBAS_BIAS} height={280} />

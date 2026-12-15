@@ -1,0 +1,454 @@
+import { useMemo, useState } from 'react';
+import { PlusOutlined, ReloadOutlined } from '@ant-design/icons';
+import {
+  App as AntdApp,
+  Button,
+  Drawer,
+  Form,
+  Input,
+  Select,
+  Space,
+  Switch,
+  Table,
+  Tabs,
+  Typography,
+} from 'antd';
+import { PageHeader } from '@/shared/components/page-header';
+import { normalizeError } from '@/shared/api/error';
+import { useAuth } from '@/shared/auth/use-auth';
+import {
+  useCreateProvider,
+  useCreateStatistic,
+  useSetStatisticEnabled,
+  useStatisticsMasters,
+  useStatisticsProviders,
+  useUpdateProvider,
+  useUpdateStatistic,
+} from '../application/use-statistics';
+import {
+  DEFAULT_AST_JSON,
+  type DataProviderItem,
+  type DataStatisticItem,
+  type StatisticChartType,
+} from '../domain/statistic';
+
+interface ProviderFormValues {
+  name: string;
+  url: string;
+  logo_url?: string;
+  description?: string;
+}
+
+interface MasterFormValues {
+  slug: string;
+  provider_id: string;
+  enabled: boolean;
+  chart_type: StatisticChartType;
+  map_version: number;
+  source_url: string;
+  metadata_title: string;
+  title_template: string;
+  ast_json: string;
+}
+
+function prettyAst(raw: string): string {
+  try {
+    return JSON.stringify(JSON.parse(raw) as unknown, null, 2);
+  } catch {
+    return raw;
+  }
+}
+
+export function StatisticsPage() {
+  const { user } = useAuth();
+  const canManage = user?.role === 'admin' || user?.role === 'root';
+  const { message } = AntdApp.useApp();
+
+  const providersQuery = useStatisticsProviders(canManage);
+  const mastersQuery = useStatisticsMasters(canManage);
+  const createProvider = useCreateProvider();
+  const updateProvider = useUpdateProvider();
+  const createMaster = useCreateStatistic();
+  const updateMaster = useUpdateStatistic();
+  const setEnabled = useSetStatisticEnabled();
+
+  const [providerDrawer, setProviderDrawer] = useState(false);
+  const [editingProvider, setEditingProvider] = useState<DataProviderItem | null>(null);
+  const [providerForm] = Form.useForm<ProviderFormValues>();
+  const [providerSaving, setProviderSaving] = useState(false);
+
+  const [masterDrawer, setMasterDrawer] = useState(false);
+  const [editingMaster, setEditingMaster] = useState<DataStatisticItem | null>(null);
+  const [masterForm] = Form.useForm<MasterFormValues>();
+  const [masterSaving, setMasterSaving] = useState(false);
+
+  const providers = providersQuery.data ?? [];
+  const masters = mastersQuery.data ?? [];
+
+  const providerOptions = useMemo(
+    () => providers.map((p) => ({ value: p.id, label: p.name })),
+    [providers],
+  );
+
+  const openCreateProvider = () => {
+    setEditingProvider(null);
+    providerForm.setFieldsValue({
+      name: 'Open Data Sambas',
+      url: 'https://opendata.sambas.go.id',
+      logo_url: '',
+      description: '',
+    });
+    setProviderDrawer(true);
+  };
+
+  const openEditProvider = (row: DataProviderItem) => {
+    setEditingProvider(row);
+    providerForm.setFieldsValue({
+      name: row.name,
+      url: row.url,
+      logo_url: row.logoUrl ?? '',
+      description: row.description ?? '',
+    });
+    setProviderDrawer(true);
+  };
+
+  const saveProvider = async (values: ProviderFormValues) => {
+    setProviderSaving(true);
+    try {
+      const logo = values.logo_url?.trim() || null;
+      const desc = values.description?.trim() || null;
+      if (editingProvider) {
+        await updateProvider.mutateAsync({
+          id: editingProvider.id,
+          name: values.name.trim(),
+          url: values.url.trim(),
+          logo_url: logo,
+          description: desc,
+        });
+        message.success('Provider diperbarui');
+      } else {
+        await createProvider.mutateAsync({
+          name: values.name.trim(),
+          url: values.url.trim(),
+          logo_url: logo,
+          description: desc,
+        });
+        message.success('Provider dibuat');
+      }
+      setProviderDrawer(false);
+    } catch (err) {
+      message.error(normalizeError(err).message);
+    } finally {
+      setProviderSaving(false);
+    }
+  };
+
+  const openCreateMaster = () => {
+    setEditingMaster(null);
+    masterForm.setFieldsValue({
+      slug: 'penduduk-jenis-kelamin',
+      provider_id: providers[0]?.id,
+      enabled: false,
+      chart_type: 'line',
+      map_version: 1,
+      source_url: 'https://opendata.sambas.go.id/json/94',
+      metadata_title:
+        'Kompilasi Data Penduduk Kabupaten Sambas Menurut Jenis Kelamin',
+      title_template: 'Kompilasi Data Penduduk Kec. {name}',
+      ast_json: DEFAULT_AST_JSON,
+    });
+    setMasterDrawer(true);
+  };
+
+  const openEditMaster = (row: DataStatisticItem) => {
+    setEditingMaster(row);
+    masterForm.setFieldsValue({
+      slug: row.slug,
+      provider_id: row.providerId,
+      enabled: row.enabled,
+      chart_type: row.chartType,
+      map_version: row.mapVersion,
+      source_url: row.sourceUrl,
+      metadata_title: row.metadataTitle,
+      title_template: row.titleTemplate,
+      ast_json: prettyAst(row.astJson),
+    });
+    setMasterDrawer(true);
+  };
+
+  const saveMaster = async (values: MasterFormValues) => {
+    setMasterSaving(true);
+    try {
+      let astJson = values.ast_json.trim();
+      try {
+        astJson = JSON.stringify(JSON.parse(astJson) as unknown);
+      } catch {
+        message.error('ast_json bukan JSON valid');
+        return;
+      }
+      if (editingMaster) {
+        await updateMaster.mutateAsync({
+          id: editingMaster.id,
+          slug: values.slug.trim(),
+          provider_id: values.provider_id,
+          enabled: values.enabled,
+          chart_type: values.chart_type,
+          map_version: values.map_version,
+          source_adapter: 'opendata_sambas_json_v1',
+          source_url: values.source_url.trim(),
+          rows_path: 'data',
+          metadata_title: values.metadata_title.trim(),
+          title_template: values.title_template.trim(),
+          ast_json: astJson,
+        });
+        message.success('Master diperbarui');
+      } else {
+        await createMaster.mutateAsync({
+          slug: values.slug.trim(),
+          provider_id: values.provider_id,
+          enabled: values.enabled,
+          chart_type: values.chart_type,
+          map_version: values.map_version,
+          source_adapter: 'opendata_sambas_json_v1',
+          source_url: values.source_url.trim(),
+          rows_path: 'data',
+          metadata_title: values.metadata_title.trim(),
+          title_template: values.title_template.trim(),
+          ast_json: astJson,
+        });
+        message.success('Master dibuat');
+      }
+      setMasterDrawer(false);
+    } catch (err) {
+      message.error(normalizeError(err).message);
+    } finally {
+      setMasterSaving(false);
+    }
+  };
+
+  const toggleEnabled = async (row: DataStatisticItem, enabled: boolean) => {
+    try {
+      await setEnabled.mutateAsync({ id: row.id, enabled });
+      message.success(enabled ? 'Master diaktifkan' : 'Master dimatikan');
+    } catch (err) {
+      message.error(normalizeError(err).message);
+    }
+  };
+
+  if (!canManage) {
+    return (
+      <Typography.Text type="secondary">
+        Hanya admin/root yang bisa mengelola statistik.
+      </Typography.Text>
+    );
+  }
+
+  return (
+    <>
+      <PageHeader
+        title="Statistik"
+        extra={
+          <Space>
+            <Button
+              icon={<ReloadOutlined />}
+              onClick={() => {
+                void providersQuery.refetch();
+                void mastersQuery.refetch();
+              }}
+            />
+          </Space>
+        }
+      />
+      <Typography.Paragraph type="secondary" style={{ marginTop: 0 }}>
+        Tempel <code>ast_json</code> mentah (map v1). Acuan:{' '}
+        <code>docs/STATISTIC_AST_BOOK.md</code>. Tanpa AST builder.
+      </Typography.Paragraph>
+
+      <Tabs
+        items={[
+          {
+            key: 'masters',
+            label: 'Master',
+            children: (
+              <>
+                <Space style={{ marginBottom: 12 }}>
+                  <Button
+                    type="primary"
+                    icon={<PlusOutlined />}
+                    onClick={openCreateMaster}
+                    disabled={providers.length === 0}
+                  >
+                    Master baru
+                  </Button>
+                  {providers.length === 0 ? (
+                    <Typography.Text type="warning">
+                      Buat provider dulu di tab Provider.
+                    </Typography.Text>
+                  ) : null}
+                </Space>
+                <Table<DataStatisticItem>
+                  rowKey="id"
+                  loading={mastersQuery.isLoading}
+                  dataSource={masters}
+                  pagination={false}
+                  columns={[
+                    { title: 'Slug', dataIndex: 'slug', key: 'slug' },
+                    {
+                      title: 'Chart',
+                      dataIndex: 'chartType',
+                      key: 'chartType',
+                      width: 120,
+                    },
+                    {
+                      title: 'Provider',
+                      key: 'provider',
+                      render: (_, row) => row.provider.name || row.providerId,
+                    },
+                    {
+                      title: 'Aktif',
+                      key: 'enabled',
+                      width: 90,
+                      render: (_, row) => (
+                        <Switch
+                          checked={row.enabled}
+                          onChange={(v) => void toggleEnabled(row, v)}
+                        />
+                      ),
+                    },
+                    {
+                      title: '',
+                      key: 'actions',
+                      width: 100,
+                      render: (_, row) => (
+                        <Button type="link" onClick={() => openEditMaster(row)}>
+                          Edit
+                        </Button>
+                      ),
+                    },
+                  ]}
+                />
+              </>
+            ),
+          },
+          {
+            key: 'providers',
+            label: 'Provider',
+            children: (
+              <>
+                <Space style={{ marginBottom: 12 }}>
+                  <Button type="primary" icon={<PlusOutlined />} onClick={openCreateProvider}>
+                    Provider baru
+                  </Button>
+                </Space>
+                <Table<DataProviderItem>
+                  rowKey="id"
+                  loading={providersQuery.isLoading}
+                  dataSource={providers}
+                  pagination={false}
+                  columns={[
+                    { title: 'Nama', dataIndex: 'name', key: 'name' },
+                    { title: 'URL', dataIndex: 'url', key: 'url', ellipsis: true },
+                    {
+                      title: '',
+                      key: 'actions',
+                      width: 100,
+                      render: (_, row) => (
+                        <Button type="link" onClick={() => openEditProvider(row)}>
+                          Edit
+                        </Button>
+                      ),
+                    },
+                  ]}
+                />
+              </>
+            ),
+          },
+        ]}
+      />
+
+      <Drawer
+        title={editingProvider ? 'Edit provider' : 'Provider baru'}
+        open={providerDrawer}
+        onClose={() => setProviderDrawer(false)}
+        width={480}
+        destroyOnHidden
+      >
+        <Form layout="vertical" form={providerForm} onFinish={(v) => void saveProvider(v)}>
+          <Form.Item name="name" label="Nama" rules={[{ required: true }]}>
+            <Input />
+          </Form.Item>
+          <Form.Item name="url" label="URL" rules={[{ required: true, type: 'url' }]}>
+            <Input placeholder="https://opendata.sambas.go.id" />
+          </Form.Item>
+          <Form.Item name="logo_url" label="Logo URL (opsional)">
+            <Input />
+          </Form.Item>
+          <Form.Item name="description" label="Deskripsi (opsional)">
+            <Input.TextArea rows={3} />
+          </Form.Item>
+          <Button type="primary" htmlType="submit" loading={providerSaving}>
+            Simpan
+          </Button>
+        </Form>
+      </Drawer>
+
+      <Drawer
+        title={editingMaster ? 'Edit master' : 'Master baru'}
+        open={masterDrawer}
+        onClose={() => setMasterDrawer(false)}
+        width={640}
+        destroyOnHidden
+      >
+        <Form layout="vertical" form={masterForm} onFinish={(v) => void saveMaster(v)}>
+          <Form.Item name="slug" label="Slug" rules={[{ required: true }]}>
+            <Input disabled={Boolean(editingMaster)} />
+          </Form.Item>
+          <Form.Item name="provider_id" label="Provider" rules={[{ required: true }]}>
+            <Select options={providerOptions} />
+          </Form.Item>
+          <Form.Item name="chart_type" label="Tipe chart" rules={[{ required: true }]}>
+            <Select
+              options={[
+                { value: 'line', label: 'line' },
+                { value: 'bar_vertical', label: 'bar_vertical' },
+                { value: 'bar_horizontal', label: 'bar_horizontal' },
+                { value: 'pie', label: 'pie' },
+              ]}
+            />
+          </Form.Item>
+          <Form.Item name="map_version" label="Map version" rules={[{ required: true }]}>
+            <Select options={[{ value: 1, label: '1' }]} />
+          </Form.Item>
+          <Form.Item name="source_url" label="Source URL" rules={[{ required: true, type: 'url' }]}>
+            <Input />
+          </Form.Item>
+          <Form.Item name="metadata_title" label="Judul metadata" rules={[{ required: true }]}>
+            <Input />
+          </Form.Item>
+          <Form.Item
+            name="title_template"
+            label="Template judul UI"
+            rules={[{ required: true }]}
+            extra="Pakai {name} untuk nama kecamatan."
+          >
+            <Input />
+          </Form.Item>
+          <Form.Item name="enabled" label="Aktif" valuePropName="checked">
+            <Switch />
+          </Form.Item>
+          <Form.Item
+            name="ast_json"
+            label="ast_json"
+            rules={[{ required: true }]}
+            extra="Tempel JSON map v1. Alias dari/localId di sini."
+          >
+            <Input.TextArea rows={18} style={{ fontFamily: 'monospace', fontSize: 12 }} />
+          </Form.Item>
+          <Button type="primary" htmlType="submit" loading={masterSaving}>
+            Simpan
+          </Button>
+        </Form>
+      </Drawer>
+    </>
+  );
+}

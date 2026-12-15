@@ -8,6 +8,11 @@ interface RegionWire {
   type: RegionType;
   parent_id: string | null;
   code: string | null;
+  adm1_code: string | null;
+  adm2_code: string | null;
+  adm3_code: string | null;
+  adm4_code: string | null;
+  wikipedia_url: string | null;
   lat: number | null;
   lng: number | null;
   status: RegionStatus;
@@ -24,6 +29,11 @@ function mapRegion(w: RegionWire): Region {
     type: w.type,
     parentId: w.parent_id,
     code: w.code,
+    adm1Code: w.adm1_code,
+    adm2Code: w.adm2_code,
+    adm3Code: w.adm3_code,
+    adm4Code: w.adm4_code,
+    wikipediaUrl: w.wikipedia_url,
     lat: w.lat,
     lng: w.lng,
     status: w.status,
@@ -88,6 +98,11 @@ export type RegionInput = {
   type: RegionType;
   parent_id?: string | null;
   code?: string | null;
+  adm1_code?: string | null;
+  adm2_code?: string | null;
+  adm3_code?: string | null;
+  adm4_code?: string | null;
+  wikipedia_url?: string | null;
   lat?: number | null;
   lng?: number | null;
   status?: RegionStatus;
