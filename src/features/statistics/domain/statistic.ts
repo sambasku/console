@@ -32,19 +32,3 @@ export interface DataStatisticItem {
     description: string | null;
   };
 }
-
-/** Template paste ast_json map v1 (aliases kosong). */
-export const DEFAULT_AST_JSON = `{
-  "reshape": { "op": "identity" },
-  "join": {
-    "local": { "entity": "kecamatan", "field": "name" },
-    "source": { "field": "uraian" },
-    "normalize": ["nfc", "trim", "collapseSpace"],
-    "aliases": []
-  },
-  "encoding": {
-    "x": { "field": "tahun", "type": "year", "label": "Tahun" },
-    "y": { "field": "jumlah", "type": "int", "label": "Jumlah", "unit": "Orang" },
-    "series": { "field": "keterangan", "type": "string", "label": "Jenis kelamin" }
-  }
-}`;

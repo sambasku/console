@@ -170,3 +170,23 @@ export async function setStatisticEnabledRequest(
   );
   return mapStatistic(res.data.data);
 }
+
+/**
+ * Logo provider: resize (rasio asli, sisi max 512) + WebP, lalu ImageKit `/data-providers`.
+ */
+export async function uploadDataProviderLogo(file: File): Promise<string> {
+  const { compressImageForUpload, SPONSOR_LOGO_MAX_HEIGHT, SPONSOR_LOGO_MAX_WIDTH } =
+    await import('@/shared/utils/compress-image');
+  const { uploadImageToCdn } = await import('@/shared/api/image-upload');
+
+  const prepared = await compressImageForUpload(file, {
+    maxWidth: SPONSOR_LOGO_MAX_WIDTH,
+    maxHeight: SPONSOR_LOGO_MAX_HEIGHT,
+    // WebP per aturan foto biasa - tidak crop, hanya scale ke dalam kotak max.
+  });
+  if (prepared.size > 2 * 1024 * 1024) {
+    throw new Error('Logo masih terlalu besar setelah diproses (maks 2 MB)');
+  }
+  const { url } = await uploadImageToCdn(prepared, '/data-providers');
+  return url;
+}
