@@ -75,7 +75,7 @@ const ANALYTICS_ROUTES = {
   '/encyclopedia/views': { icon: <ReadOutlined />, label: 'Ensiklopedia' },
   '/karya/views': { icon: <PlayCircleOutlined />, label: 'Karya' },
   '/layanan/views': { icon: <PhoneOutlined />, label: 'Layanan Publik' },
-  '/statistics/views': { icon: <BarChartOutlined />, label: 'Statistik' },
+  '/statistics/views': { icon: <BarChartOutlined />, label: 'Data & Statistik' },
 } as const;
 
 /** Leaf routes di bawah grup Kamus - selectedKeys + auto-expand parent. */
