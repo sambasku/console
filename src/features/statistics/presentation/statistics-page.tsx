@@ -340,7 +340,7 @@ export function StatisticsPage() {
                   dataSource={masters}
                   pagination={false}
                   columns={[
-                    { title: 'Slug', dataIndex: 'slug', key: 'slug' },
+                    { title: 'Judul', dataIndex: 'metadataTitle', key: 'metadataTitle' },
                     {
                       title: 'Chart',
                       dataIndex: 'chartType',
