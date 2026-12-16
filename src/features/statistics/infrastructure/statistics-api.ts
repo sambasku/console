@@ -188,3 +188,48 @@ export async function uploadDataProviderLogo(file: File): Promise<string> {
   const { url } = await uploadImageToCdn(prepared, '/data-providers');
   return url;
 }
+
+export interface StatisticViewsReport {
+  /** `views` = total dibuka, `unique` = viewer unik per hari. */
+  trend: Array<{ day: string; views: number; unique: number }>;
+  items: Array<{
+    statisticId: string;
+    slug: string;
+    title: string;
+    views: number;
+    uniqueViewers: number;
+    lastViewed: string | null;
+  }>;
+}
+
+export async function getStatisticViewsReportRequest(
+  days: number,
+  signal?: AbortSignal,
+): Promise<StatisticViewsReport> {
+  const res = await client.get<{
+    success: true;
+    data: {
+      trend: StatisticViewsReport['trend'];
+      items: Array<{
+        statistic_id: string;
+        slug: string;
+        title: string;
+        views: number;
+        unique_viewers: number;
+        last_viewed: string | null;
+      }>;
+    };
+  }>('/admin/statistics/views/daily', { params: { days }, signal });
+  const data = res.data.data;
+  return {
+    trend: data.trend,
+    items: data.items.map((i) => ({
+      statisticId: i.statistic_id,
+      slug: i.slug,
+      title: i.title,
+      views: i.views,
+      uniqueViewers: i.unique_viewers,
+      lastViewed: i.last_viewed,
+    })),
+  };
+}

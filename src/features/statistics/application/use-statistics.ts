@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   createProviderRequest,
+  getStatisticViewsReportRequest,
   createStatisticRequest,
   listProvidersRequest,
   listStatisticsRequest,
@@ -81,5 +82,13 @@ export function useSetStatisticEnabled() {
     mutationFn: ({ id, enabled }: { id: string; enabled: boolean }) =>
       setStatisticEnabledRequest(id, enabled),
     onSuccess: () => void qc.invalidateQueries({ queryKey: STATISTICS_KEY }),
+  });
+}
+
+export function useStatisticViewsReport(days: number) {
+  return useQuery({
+    queryKey: ['statistics', 'views', 'report', days],
+    queryFn: ({ signal }) => getStatisticViewsReportRequest(days, signal),
+    staleTime: 60_000,
   });
 }
