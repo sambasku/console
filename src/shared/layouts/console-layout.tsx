@@ -104,6 +104,7 @@ const EKSPLORASI_ROUTES = {
   '/tutur-adat': { icon: <BookOutlined />, label: 'Tutur Adat' },
   '/place-categories': { icon: <TagsOutlined />, label: 'Kategori tempat' },
   '/regions': { icon: <CompassOutlined />, label: 'Wilayah' },
+  '/statistics': { icon: <LineChartOutlined />, label: 'Data & Statistik' },
   '/places': { icon: <EnvironmentOutlined />, label: 'Wisata' },
   '/events': { icon: <CalendarOutlined />, label: 'Acara' },
   '/usaha': { icon: <ShopOutlined />, label: 'Usaha' },
@@ -160,7 +161,6 @@ type SystemRoute = keyof typeof SYSTEM_ROUTES;
 type TopRoute =
   | '/comments'
   | '/chat-moderation'
-  | '/statistics'
   | '/achievements'
   | '/stickers'
   | '/profile-covers'
@@ -371,7 +371,6 @@ export function ConsoleLayout() {
     // Endpoint salinan moderasi chat = admin/root saja.
     if (canManageUsers) {
       items.push({ key: '/chat-moderation', icon: <MessageOutlined />, label: 'Moderasi chat' });
-      items.push({ key: '/statistics', icon: <LineChartOutlined />, label: 'Data & Statistik' });
     }
     if (canModerateContent) {
       items.push({
@@ -385,7 +384,7 @@ export function ConsoleLayout() {
           ][]
         )
           .filter(([key]) =>
-            (key === '/baleho' || key === '/leaderboard') ? canManageUsers : true,
+            (key === '/baleho' || key === '/leaderboard' || key === '/statistics') ? canManageUsers : true,
           )
           .map(([key, { icon, label }]) => ({ key, icon, label })),
       });
