@@ -179,8 +179,8 @@ export function BugReportsPage() {
   return (
     <>
       <PageHeader
-        title="Laporan Masalah"
-        subtitle="Laporan masalah dari aplikasi, baik dari tamu maupun akun login."
+        title="Kritik, Masukan atau Saran"
+        subtitle="Kritik, masukan, atau saran dari aplikasi, baik dari tamu maupun akun login."
         extra={
           <Button icon={<ReloadOutlined />} onClick={() => refetch()}>
             Muat ulang

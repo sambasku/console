@@ -132,7 +132,7 @@ const LAPORAN_ROUTES = {
   '/usaha-reports': { icon: <WarningOutlined />, label: 'Usaha' },
   '/culinary-reports': { icon: <WarningOutlined />, label: 'Kuliner' },
   '/pantun-reports': { icon: <WarningOutlined />, label: 'Pantun' },
-  '/bug-reports': { icon: <FlagOutlined />, label: 'Masalah' },
+  '/bug-reports': { icon: <FlagOutlined />, label: 'Kritik, Masukan atau Saran' },
 } as const;
 
 /** Leaf routes di bawah grup Notifikasi. */
@@ -207,7 +207,7 @@ const BREADCRUMB_LABELS: Record<string, string> = {
   'vote-moderation': 'Vote',
   'periksa-kata-stats': 'Periksa Kata',
   'audit-logs': 'Audit Log',
-  'bug-reports': 'Masalah',
+  'bug-reports': 'Kritik, Masukan atau Saran',
   users: 'Pengguna',
   abuse: 'Abuse',
   'verifier-applications': 'Pengajuan verifikator',
