@@ -140,6 +140,7 @@ export function KaryaPage() {
             access_links: row.access_links,
             credits: row.credits,
             music_release_type: row.music_release_type,
+            music_album_title: row.music_album_title,
             music_is_cover: row.music_is_cover,
             film_type: row.film_type,
             film_runtime_min: row.film_runtime_min,
@@ -311,6 +312,7 @@ export function KaryaPage() {
                   { role: defaultCreditRole(v), name_text: "" },
                 ]);
                 if (v !== "book") form.setFieldValue("book_type", null);
+                if (v !== "music") form.setFieldValue("music_album_title", null);
               }}
             />
           </Form.Item>
@@ -328,6 +330,11 @@ export function KaryaPage() {
                 options={BOOK_TYPE_OPTIONS}
                 placeholder="Opsional"
               />
+            </Form.Item>
+          ) : null}
+          {kind === "music" ? (
+            <Form.Item name="music_album_title" label="Album">
+              <Input maxLength={200} placeholder="Opsional" allowClear />
             </Form.Item>
           ) : null}
           <Form.Item name="year" label="Tahun">

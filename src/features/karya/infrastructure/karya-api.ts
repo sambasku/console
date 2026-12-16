@@ -44,6 +44,7 @@ export interface KaryaWire {
   access_links: AccessLinkWire[];
   credits: KaryaCreditWire[];
   music_release_type?: string | null;
+  music_album_title?: string | null;
   music_is_cover?: boolean;
   film_type?: string | null;
   film_runtime_min?: number | null;
@@ -66,6 +67,7 @@ export interface KaryaInput {
   access_links?: AccessLinkWire[];
   credits: KaryaCreditWire[];
   music_release_type?: string | null;
+  music_album_title?: string | null;
   music_is_cover?: boolean;
   film_type?: string | null;
   film_runtime_min?: number | null;
