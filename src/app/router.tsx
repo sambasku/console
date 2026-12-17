@@ -86,6 +86,7 @@ import { TuturAdatReportsPage } from '@/features/tutur-adat/presentation/tutur-a
 import { RegionsPage } from '@/features/regions/presentation/regions-page';
 import { PlaceCategoriesPage } from '@/features/place-categories/presentation/place-categories-page';
 import { StatisticsPage } from '@/features/statistics/presentation/statistics-page';
+import { StatisticViewsPage } from '@/features/statistics/presentation/statistic-views-page';
 import { WordGroupsPage } from '@/features/word-groups/presentation/word-groups-page';
 import { ProfilePage } from '@/features/profile/presentation/pages/profile-page';
 import { LegalPage } from '@/features/legal/presentation/legal-page';
@@ -509,6 +510,12 @@ const karyaViewsRoute = createRoute({
   component: KaryaViewsPage,
 });
 
+const statisticViewsRoute = createRoute({
+  getParentRoute: () => consoleLayoutRoute,
+  path: '/statistics/views',
+  component: StatisticViewsPage,
+});
+
 const layananViewsRoute = createRoute({
   getParentRoute: () => consoleLayoutRoute,
   path: '/layanan/views',
@@ -821,6 +828,7 @@ const routeTree = rootRoute.addChildren([
   karyaRoute,
   karyaViewsRoute,
   layananViewsRoute,
+  statisticViewsRoute,
   layananCategoriesRoute,
   balehoRoute,
   leaderboardExclusionsRoute,

@@ -334,6 +334,14 @@ export function KaryaProposalDrawer({
                           : undefined,
                       )}
                     </Descriptions.Item>
+                    <Descriptions.Item label="Album">
+                      {renderWithPrev(
+                        textOrDash(payload.music_album_title),
+                        isEdit && existingKarya
+                          ? textOrDash(existingKarya.music_album_title)
+                          : undefined,
+                      )}
+                    </Descriptions.Item>
                     <Descriptions.Item label="Lagu cover">
                       {renderWithPrev(
                         textOrDash(payload.music_is_cover),
