@@ -17,7 +17,12 @@ import {
 } from 'antd';
 import type { UploadProps } from 'antd';
 import { JsonCodeField } from '@/shared/components/json-code-field';
-import { formatJsonText } from '@/shared/utils/json-format';
+import {
+  formatJsonSyntaxError,
+  formatJsonText,
+  getJsonSyntaxError,
+  validateJsonCodeField,
+} from '@/shared/utils/json-format';
 import { PageHeader } from '@/shared/components/page-header';
 import { normalizeError } from '@/shared/api/error';
 import { useAuth } from '@/shared/auth/use-auth';
@@ -255,13 +260,12 @@ export function StatisticsPage() {
   const saveMaster = async (values: MasterFormValues) => {
     setMasterSaving(true);
     try {
-      let astJson = values.ast_json.trim();
-      try {
-        astJson = JSON.stringify(JSON.parse(astJson) as unknown);
-      } catch {
-        message.error('ast_json bukan JSON valid');
+      const syntaxErr = getJsonSyntaxError(values.ast_json, { allowEmpty: false });
+      if (syntaxErr) {
+        message.error(formatJsonSyntaxError(syntaxErr));
         return;
       }
+      const astJson = JSON.stringify(JSON.parse(values.ast_json.trim()) as unknown);
       const mapVersion = values.map_version;
       const sourceAdapter = sourceAdapterForMapVersion(mapVersion);
       const sourceUrl = values.source_url?.trim() ?? '';
@@ -612,7 +616,8 @@ export function StatisticsPage() {
           <Form.Item
             name="ast_json"
             label="ast_json"
-            rules={[{ required: true }]}
+            rules={[{ required: true }, { validator: validateJsonCodeField }]}
+            validateTrigger={['onChange', 'onBlur']}
             extra={
               masterMapVersion === 2
                 ? 'Map v2: join + encoding + data[] (tabular) atau payload (text/url/image). Lihat STATISTIC_AST_BOOK.md.'

@@ -17,6 +17,9 @@ importers:
       '@codemirror/lang-json':
         specifier: ^6.0.2
         version: 6.0.2
+      '@codemirror/lint':
+        specifier: ^6.9.8
+        version: 6.9.8
       '@lottiefiles/dotlottie-react':
         specifier: ^0.22.3
         version: 0.22.3(react@19.3.1)

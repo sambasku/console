@@ -1,8 +1,13 @@
 import { AlignLeftOutlined, ExpandOutlined } from '@ant-design/icons';
-import { json } from '@codemirror/lang-json';
+import { json, jsonParseLinter } from '@codemirror/lang-json';
+import { linter, lintGutter } from '@codemirror/lint';
 import CodeMirror from '@uiw/react-codemirror';
-import { App as AntdApp, Button, Modal, Space } from 'antd';
-import { formatJsonText } from '@/shared/utils/json-format';
+import { App as AntdApp, Alert, Button, Modal, Space, Typography } from 'antd';
+import {
+  formatJsonSyntaxError,
+  formatJsonText,
+  getJsonSyntaxError,
+} from '@/shared/utils/json-format';
 import { useCallback, useMemo, useState } from 'react';
 
 type JsonCodeFieldProps = {
@@ -26,18 +31,20 @@ function JsonCodeMirror({
   height,
   extensions,
   readOnly,
+  invalid,
   onChange,
 }: {
   value: string;
   height: string;
-  extensions: ReturnType<typeof json>[];
+  extensions: NonNullable<Parameters<typeof CodeMirror>[0]['extensions']>;
   readOnly: boolean;
+  invalid: boolean;
   onChange?: (value: string) => void;
 }) {
   return (
     <div
       style={{
-        border: '1px solid #d9d9d9',
+        border: `1px solid ${invalid ? '#ff4d4f' : '#d9d9d9'}`,
         borderRadius: 6,
         overflow: 'hidden',
         height: height.endsWith('px') ? height : '100%',
@@ -67,10 +74,24 @@ export function JsonCodeField({
   fullscreenTitle = 'Editor JSON',
 }: JsonCodeFieldProps) {
   const { message } = AntdApp.useApp();
-  const extensions = useMemo(() => [json()], []);
+  const syntaxError = useMemo(
+    () => getJsonSyntaxError(value, { allowEmpty: false }),
+    [value],
+  );
+  const invalid = syntaxError !== null;
+
+  const extensions = useMemo(() => {
+    if (readOnly) return [json()];
+    return [json(), linter(jsonParseLinter()), lintGutter()];
+  }, [readOnly]);
+
   const [fullscreenOpen, setFullscreenOpen] = useState(false);
 
   const onFormat = useCallback(() => {
+    if (syntaxError) {
+      message.error(formatJsonSyntaxError(syntaxError));
+      return;
+    }
     const trimmed = value.trim();
     if (!trimmed) {
       onChange?.('');
@@ -82,7 +103,21 @@ export function JsonCodeField({
     } catch {
       message.error('JSON tidak valid, belum bisa diformat');
     }
-  }, [message, onChange, value]);
+  }, [message, onChange, syntaxError, value]);
+
+  const errorPanel =
+    syntaxError && !readOnly ? (
+      <Alert
+        type="error"
+        showIcon
+        message="Syntax error JSON"
+        description={
+          <Typography.Text code style={{ whiteSpace: 'pre-wrap', fontSize: 12 }}>
+            {formatJsonSyntaxError(syntaxError)}
+          </Typography.Text>
+        }
+      />
+    ) : null;
 
   const toolbar = (showFullscreen: boolean) => (
     <Space wrap size={8}>
@@ -92,6 +127,7 @@ export function JsonCodeField({
           size="small"
           icon={<AlignLeftOutlined />}
           onClick={onFormat}
+          disabled={invalid && value.trim().length > 0}
         >
           Format JSON
         </Button>
@@ -120,8 +156,10 @@ export function JsonCodeField({
           height={`${minHeight}px`}
           extensions={extensions}
           readOnly={readOnly}
+          invalid={invalid}
           onChange={onChange}
         />
+        {errorPanel}
       </Space>
 
       <Modal
@@ -150,13 +188,17 @@ export function JsonCodeField({
         }
         destroyOnClose={false}
       >
-        <JsonCodeMirror
-          value={value}
-          height={fullscreenBodyHeight}
-          extensions={extensions}
-          readOnly={readOnly}
-          onChange={onChange}
-        />
+        <Space direction="vertical" size={8} style={{ width: '100%' }}>
+          <JsonCodeMirror
+            value={value}
+            height={fullscreenBodyHeight}
+            extensions={extensions}
+            readOnly={readOnly}
+            invalid={invalid}
+            onChange={onChange}
+          />
+          {errorPanel}
+        </Space>
       </Modal>
     </>
   );
