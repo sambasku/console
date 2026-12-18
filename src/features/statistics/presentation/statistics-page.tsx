@@ -127,6 +127,10 @@ interface MasterFormValues {
   ast_json: string;
 }
 
+function sourceAdapterForMapVersion(mapVersion: number) {
+  return mapVersion === 2 ? 'ast_inline_v2' : 'opendata_sambas_json_v1';
+}
+
 function prettyAst(raw: string): string {
   try {
     return JSON.stringify(JSON.parse(raw) as unknown, null, 2);
@@ -157,6 +161,7 @@ export function StatisticsPage() {
   const [editingMaster, setEditingMaster] = useState<DataStatisticItem | null>(null);
   const [masterForm] = Form.useForm<MasterFormValues>();
   const [masterSaving, setMasterSaving] = useState(false);
+  const masterMapVersion = Form.useWatch('map_version', masterForm) ?? 1;
 
   const providers = providersQuery.data ?? [];
   const masters = mastersQuery.data ?? [];
@@ -255,6 +260,10 @@ export function StatisticsPage() {
         message.error('ast_json bukan JSON valid');
         return;
       }
+      const mapVersion = values.map_version;
+      const sourceAdapter = sourceAdapterForMapVersion(mapVersion);
+      const sourceUrl = values.source_url?.trim() ?? '';
+
       if (editingMaster) {
         await updateMaster.mutateAsync({
           id: editingMaster.id,
@@ -263,9 +272,9 @@ export function StatisticsPage() {
           geo_scope: values.geo_scope,
           output_kind: values.output_kind,
           chart_type: values.chart_type,
-          map_version: values.map_version,
-          source_adapter: 'opendata_sambas_json_v1',
-          source_url: values.source_url.trim(),
+          map_version: mapVersion,
+          source_adapter: sourceAdapter,
+          source_url: sourceUrl,
           source_page_url: values.source_page_url.trim(),
           rows_path: 'data',
           metadata_title: values.metadata_title.trim(),
@@ -280,9 +289,9 @@ export function StatisticsPage() {
           geo_scope: values.geo_scope,
           output_kind: values.output_kind,
           chart_type: values.chart_type,
-          map_version: values.map_version,
-          source_adapter: 'opendata_sambas_json_v1',
-          source_url: values.source_url.trim(),
+          map_version: mapVersion,
+          source_adapter: sourceAdapter,
+          source_url: sourceUrl,
           source_page_url: values.source_page_url.trim(),
           rows_path: 'data',
           metadata_title: values.metadata_title.trim(),
@@ -373,6 +382,12 @@ export function StatisticsPage() {
                       dataIndex: 'outputKind',
                       key: 'outputKind',
                       width: 80,
+                    },
+                    {
+                      title: 'Map',
+                      dataIndex: 'mapVersion',
+                      key: 'mapVersion',
+                      width: 56,
                     },
                     {
                       title: 'Chart',
@@ -541,14 +556,35 @@ export function StatisticsPage() {
               ]}
             />
           </Form.Item>
-          <Form.Item name="map_version" label="Map version" rules={[{ required: true }]}>
-            <Select options={[{ value: 1, label: '1' }]} />
+          <Form.Item
+            name="map_version"
+            label="Map version"
+            rules={[{ required: true }]}
+            extra="1 = Open Data fetch (source_url). 2 = ast_inline_v2 + data[] di ast_json."
+          >
+            <Select
+              options={[
+                { value: 1, label: '1 - Open Data (opendata_sambas_json_v1)' },
+                { value: 2, label: '2 - Inline (ast_inline_v2)' },
+              ]}
+            />
           </Form.Item>
           <Form.Item
             name="source_url"
             label="URL JSON (fetch data)"
-            rules={[{ required: true, type: 'url' }]}
-            extra="Hanya untuk server fetch (mis. …/json/94). Tidak ditampilkan ke pengguna."
+            rules={[
+              {
+                required: masterMapVersion === 1,
+                type: 'url',
+                message: 'Wajib untuk map version 1',
+              },
+              { type: 'url', message: 'Format URL tidak valid' },
+            ]}
+            extra={
+              masterMapVersion === 1
+                ? 'Server fetch JSON (mis. …/json/94). Tidak ditampilkan ke pengguna.'
+                : 'Opsional untuk map version 2. Kosongkan bila semua baris ada di ast_json.data[].'
+            }
           >
             <Input />
           </Form.Item>
@@ -575,7 +611,11 @@ export function StatisticsPage() {
             name="ast_json"
             label="ast_json"
             rules={[{ required: true }]}
-            extra="Tempel JSON map v1. Alias dari/localId di sini."
+            extra={
+              masterMapVersion === 2
+                ? 'Map v2: join + encoding + data[] (tabular) atau payload (text/url/image). Lihat STATISTIC_AST_BOOK.md.'
+                : 'Map v1: join + encoding, tanpa data[]. Alias di join.aliases.'
+            }
           >
             <Input.TextArea rows={18} style={{ fontFamily: 'monospace', fontSize: 12 }} />
           </Form.Item>

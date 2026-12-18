@@ -135,7 +135,7 @@ export async function createStatisticRequest(body: {
   output_kind: StatisticOutputKind;
   chart_type: StatisticChartType;
   map_version?: number;
-  source_adapter: 'opendata_sambas_json_v1';
+  source_adapter: 'opendata_sambas_json_v1' | 'ast_inline_v2';
   source_url: string;
   source_page_url?: string;
   rows_path?: 'data';
@@ -156,7 +156,7 @@ export async function updateStatisticRequest(
     output_kind?: StatisticOutputKind;
     chart_type?: StatisticChartType;
     map_version?: number;
-    source_adapter?: 'opendata_sambas_json_v1';
+    source_adapter?: 'opendata_sambas_json_v1' | 'ast_inline_v2';
     source_url?: string;
     source_page_url?: string;
     rows_path?: 'data';
