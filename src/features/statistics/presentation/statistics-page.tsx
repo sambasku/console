@@ -619,7 +619,7 @@ export function StatisticsPage() {
                 : 'Map v1: join + encoding, tanpa data[]. Alias di join.aliases.'
             }
           >
-            <JsonCodeField minHeight={400} />
+            <JsonCodeField minHeight={400} fullscreenTitle="ast_json" />
           </Form.Item>
           <Button type="primary" htmlType="submit" loading={masterSaving}>
             Simpan
