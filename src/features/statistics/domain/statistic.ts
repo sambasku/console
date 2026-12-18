@@ -19,6 +19,7 @@ export interface DataStatisticItem {
   mapVersion: number;
   sourceAdapter: string;
   sourceUrl: string;
+  sourcePageUrl: string;
   rowsPath: string;
   metadataTitle: string;
   titleTemplate: string;

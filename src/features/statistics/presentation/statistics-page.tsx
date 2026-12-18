@@ -117,6 +117,7 @@ interface MasterFormValues {
   chart_type: StatisticChartType;
   map_version: number;
   source_url: string;
+  source_page_url: string;
   metadata_title: string;
   title_template: string;
   ast_json: string;
@@ -223,6 +224,7 @@ export function StatisticsPage() {
       chart_type: row.chartType,
       map_version: row.mapVersion,
       source_url: row.sourceUrl,
+      source_page_url: row.sourcePageUrl,
       metadata_title: row.metadataTitle,
       title_template: row.titleTemplate,
       ast_json: prettyAst(row.astJson),
@@ -249,6 +251,7 @@ export function StatisticsPage() {
           map_version: values.map_version,
           source_adapter: 'opendata_sambas_json_v1',
           source_url: values.source_url.trim(),
+          source_page_url: values.source_page_url.trim(),
           rows_path: 'data',
           metadata_title: values.metadata_title.trim(),
           title_template: values.title_template.trim(),
@@ -263,6 +266,7 @@ export function StatisticsPage() {
           map_version: values.map_version,
           source_adapter: 'opendata_sambas_json_v1',
           source_url: values.source_url.trim(),
+          source_page_url: values.source_page_url.trim(),
           rows_path: 'data',
           metadata_title: values.metadata_title.trim(),
           title_template: values.title_template.trim(),
@@ -476,7 +480,20 @@ export function StatisticsPage() {
           <Form.Item name="map_version" label="Map version" rules={[{ required: true }]}>
             <Select options={[{ value: 1, label: '1' }]} />
           </Form.Item>
-          <Form.Item name="source_url" label="Source URL" rules={[{ required: true, type: 'url' }]}>
+          <Form.Item
+            name="source_url"
+            label="URL JSON (fetch data)"
+            rules={[{ required: true, type: 'url' }]}
+            extra="Hanya untuk server fetch (mis. …/json/94). Tidak ditampilkan ke pengguna."
+          >
+            <Input />
+          </Form.Item>
+          <Form.Item
+            name="source_page_url"
+            label="URL halaman data (untuk pengguna)"
+            rules={[{ type: 'url' }]}
+            extra="Halaman view di Open Data atau sumber lain. Jadi tombol Buka data asli di mobile."
+          >
             <Input />
           </Form.Item>
           <Form.Item
