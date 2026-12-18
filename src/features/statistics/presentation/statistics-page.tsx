@@ -33,6 +33,8 @@ import {
   type DataProviderItem,
   type DataStatisticItem,
   type StatisticChartType,
+  type StatisticGeoScope,
+  type StatisticOutputKind,
 } from '../domain/statistic';
 
 interface ProviderFormValues {
@@ -114,6 +116,8 @@ function ProviderLogoField({
 interface MasterFormValues {
   provider_id: string;
   enabled: boolean;
+  geo_scope: StatisticGeoScope;
+  output_kind: StatisticOutputKind;
   chart_type: StatisticChartType;
   map_version: number;
   source_url: string;
@@ -213,6 +217,13 @@ export function StatisticsPage() {
   const openCreateMaster = () => {
     setEditingMaster(null);
     masterForm.resetFields();
+    masterForm.setFieldsValue({
+      enabled: false,
+      geo_scope: 'kecamatan',
+      output_kind: 'chart',
+      chart_type: 'line',
+      map_version: 1,
+    });
     setMasterDrawer(true);
   };
 
@@ -221,6 +232,8 @@ export function StatisticsPage() {
     masterForm.setFieldsValue({
       provider_id: row.providerId,
       enabled: row.enabled,
+      geo_scope: row.geoScope,
+      output_kind: row.outputKind,
       chart_type: row.chartType,
       map_version: row.mapVersion,
       source_url: row.sourceUrl,
@@ -247,6 +260,8 @@ export function StatisticsPage() {
           id: editingMaster.id,
           provider_id: values.provider_id,
           enabled: values.enabled,
+          geo_scope: values.geo_scope,
+          output_kind: values.output_kind,
           chart_type: values.chart_type,
           map_version: values.map_version,
           source_adapter: 'opendata_sambas_json_v1',
@@ -262,6 +277,8 @@ export function StatisticsPage() {
         await createMaster.mutateAsync({
           provider_id: values.provider_id,
           enabled: values.enabled,
+          geo_scope: values.geo_scope,
+          output_kind: values.output_kind,
           chart_type: values.chart_type,
           map_version: values.map_version,
           source_adapter: 'opendata_sambas_json_v1',
@@ -345,6 +362,18 @@ export function StatisticsPage() {
                   pagination={false}
                   columns={[
                     { title: 'Judul', dataIndex: 'metadataTitle', key: 'metadataTitle' },
+                    {
+                      title: 'Scope',
+                      dataIndex: 'geoScope',
+                      key: 'geoScope',
+                      width: 100,
+                    },
+                    {
+                      title: 'Output',
+                      dataIndex: 'outputKind',
+                      key: 'outputKind',
+                      width: 80,
+                    },
                     {
                       title: 'Chart',
                       dataIndex: 'chartType',
@@ -467,7 +496,42 @@ export function StatisticsPage() {
           <Form.Item name="provider_id" label="Provider" rules={[{ required: true }]}>
             <Select options={providerOptions} />
           </Form.Item>
-          <Form.Item name="chart_type" label="Tipe chart" rules={[{ required: true }]}>
+          <Form.Item
+            name="geo_scope"
+            label="Wilayah (geo_scope)"
+            rules={[{ required: true }]}
+            extra="Tab hub mobile: kabupaten, kecamatan, atau desa."
+          >
+            <Select
+              options={[
+                { value: 'kabupaten', label: 'kabupaten' },
+                { value: 'kecamatan', label: 'kecamatan' },
+                { value: 'desa', label: 'desa' },
+              ]}
+            />
+          </Form.Item>
+          <Form.Item
+            name="output_kind"
+            label="Jenis tampilan (output_kind)"
+            rules={[{ required: true }]}
+            extra="Tabel daftar (hotel): pilih table. Chart: chart."
+          >
+            <Select
+              options={[
+                { value: 'chart', label: 'chart' },
+                { value: 'table', label: 'table' },
+                { value: 'image', label: 'image' },
+                { value: 'url', label: 'url' },
+                { value: 'text', label: 'text' },
+              ]}
+            />
+          </Form.Item>
+          <Form.Item
+            name="chart_type"
+            label="Tipe chart (placeholder DB)"
+            rules={[{ required: true }]}
+            extra="Wajib di DB meski output_kind = table; biasanya line."
+          >
             <Select
               options={[
                 { value: 'line', label: 'line' },
