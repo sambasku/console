@@ -6,8 +6,10 @@ import {
   Alert,
   App as AntdApp,
   Button,
+  Card,
   Drawer,
   Flex,
+  Image,
   Input,
   Modal,
   Radio,
@@ -16,6 +18,12 @@ import {
   Tag,
   Typography,
 } from 'antd';
+import { Link } from '@tanstack/react-router';
+import { useAuth } from '@/shared/auth/use-auth';
+import {
+  useSetCanContribute,
+  useSetUserActive,
+} from '@/features/users/application/use-update-user-role';
 import { DataTable } from '@/shared/components/data-table';
 import { PageHeader } from '@/shared/components/page-header';
 import { normalizeError } from '@/shared/api/error';
@@ -63,6 +71,10 @@ function previewTarget(row: ContentReport): string {
 
 export function ContentReportsPage() {
   const { message } = AntdApp.useApp();
+  const { user } = useAuth();
+  const canModerateAccount = user?.role === 'admin' || user?.role === 'root';
+  const setActive = useSetUserActive();
+  const setCanContribute = useSetCanContribute();
   const [status, setStatus] = useState<ContentReportStatus>('open');
   const [selected, setSelected] = useState<ContentReport | null>(null);
   const [resolveOpen, setResolveOpen] = useState(false);
@@ -312,6 +324,79 @@ export function ContentReportsPage() {
                 pada {formatDateTime(selected.createdAt)}
               </Typography.Text>
             </div>
+            {selected.reporterEvidence.length > 0 ? (
+              <div>
+                <Typography.Text type="secondary">Bukti pelapor</Typography.Text>
+                <Image.PreviewGroup>
+                  <Flex gap={8} wrap="wrap" style={{ marginTop: 8 }}>
+                    {selected.reporterEvidence.map((img) => (
+                      <Image
+                        key={img.providerFileId}
+                        src={img.url}
+                        alt="Bukti laporan"
+                        width={96}
+                        height={96}
+                        style={{ objectFit: 'cover', borderRadius: 8 }}
+                      />
+                    ))}
+                  </Flex>
+                </Image.PreviewGroup>
+              </div>
+            ) : null}
+            {selected.targetType === 'user' &&
+            selected.status === 'open' &&
+            canModerateAccount ? (
+              <Card size="small" title="Moderasi akun dilaporkan">
+                <Space direction="vertical" style={{ width: '100%' }}>
+                  <Typography.Text type="secondary">
+                    User ID: {selected.targetId}
+                    {selected.targetSnapshot?.username
+                      ? ` (@${selected.targetSnapshot.username})`
+                      : null}
+                  </Typography.Text>
+                  <Flex gap={8} wrap="wrap">
+                    <Button
+                      danger
+                      loading={setActive.isPending}
+                      onClick={() => {
+                        const username =
+                          selected.targetSnapshot?.username ?? selected.targetId;
+                        Modal.confirm({
+                          title: 'Nonaktifkan akun?',
+                          content: `Akun ${username} tidak bisa masuk sampai diaktifkan lagi.`,
+                          okText: 'Nonaktifkan',
+                          cancelText: 'Batal',
+                          onOk: async () => {
+                            await setActive.mutateAsync({
+                              id: selected.targetId,
+                              isActive: false,
+                              username,
+                            });
+                          },
+                        });
+                      }}
+                    >
+                      Nonaktifkan akun
+                    </Button>
+                    <Button
+                      loading={setCanContribute.isPending}
+                      onClick={() => {
+                        const username =
+                          selected.targetSnapshot?.username ?? selected.targetId;
+                        void setCanContribute.mutateAsync({
+                          id: selected.targetId,
+                          canContribute: false,
+                          username,
+                        });
+                      }}
+                    >
+                      Hentikan kontribusi
+                    </Button>
+                    <Link to="/users">Buka Pengguna</Link>
+                  </Flex>
+                </Space>
+              </Card>
+            ) : null}
             {selected.resolution ? (
               <Alert
                 type="success"
