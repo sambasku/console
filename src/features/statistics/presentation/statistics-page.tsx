@@ -16,6 +16,8 @@ import {
   Upload,
 } from 'antd';
 import type { UploadProps } from 'antd';
+import { JsonCodeField } from '@/shared/components/json-code-field';
+import { formatJsonText } from '@/shared/utils/json-format';
 import { PageHeader } from '@/shared/components/page-header';
 import { normalizeError } from '@/shared/api/error';
 import { useAuth } from '@/shared/auth/use-auth';
@@ -133,7 +135,7 @@ function sourceAdapterForMapVersion(mapVersion: number) {
 
 function prettyAst(raw: string): string {
   try {
-    return JSON.stringify(JSON.parse(raw) as unknown, null, 2);
+    return formatJsonText(raw);
   } catch {
     return raw;
   }
@@ -617,7 +619,7 @@ export function StatisticsPage() {
                 : 'Map v1: join + encoding, tanpa data[]. Alias di join.aliases.'
             }
           >
-            <Input.TextArea rows={18} style={{ fontFamily: 'monospace', fontSize: 12 }} />
+            <JsonCodeField minHeight={400} />
           </Form.Item>
           <Button type="primary" htmlType="submit" loading={masterSaving}>
             Simpan
