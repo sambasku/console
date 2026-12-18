@@ -504,8 +504,25 @@ export function StatisticsPage() {
         onClose={() => setMasterDrawer(false)}
         width={640}
         destroyOnHidden
+        footer={
+          <Button
+            type="primary"
+            htmlType="submit"
+            form="statistics-master-form"
+            loading={masterSaving}
+            block
+          >
+            Simpan
+          </Button>
+        }
+        styles={{ body: { paddingBottom: 8 } }}
       >
-        <Form layout="vertical" form={masterForm} onFinish={(v) => void saveMaster(v)}>
+        <Form
+          id="statistics-master-form"
+          layout="vertical"
+          form={masterForm}
+          onFinish={(v) => void saveMaster(v)}
+        >
           <Form.Item
             name="metadata_title"
             label="Judul metadata"
@@ -626,9 +643,6 @@ export function StatisticsPage() {
           >
             <JsonCodeField minHeight={400} fullscreenTitle="ast_json" />
           </Form.Item>
-          <Button type="primary" htmlType="submit" loading={masterSaving}>
-            Simpan
-          </Button>
         </Form>
       </Drawer>
     </>

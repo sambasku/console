@@ -1,8 +1,12 @@
-import { AlignLeftOutlined, ExpandOutlined } from '@ant-design/icons';
+import {
+  AlignLeftOutlined,
+  CloseCircleOutlined,
+  ExpandOutlined,
+} from '@ant-design/icons';
 import { json, jsonParseLinter } from '@codemirror/lang-json';
 import { linter, lintGutter } from '@codemirror/lint';
 import CodeMirror from '@uiw/react-codemirror';
-import { App as AntdApp, Alert, Button, Modal, Space, Typography } from 'antd';
+import { App as AntdApp, Button, Modal, Space } from 'antd';
 import {
   formatJsonSyntaxError,
   formatJsonText,
@@ -107,16 +111,26 @@ export function JsonCodeField({
 
   const errorPanel =
     syntaxError && !readOnly ? (
-      <Alert
-        type="error"
-        showIcon
-        message="Syntax error JSON"
-        description={
-          <Typography.Text code style={{ whiteSpace: 'pre-wrap', fontSize: 12 }}>
-            {formatJsonSyntaxError(syntaxError)}
-          </Typography.Text>
-        }
-      />
+      <div
+        role="alert"
+        style={{
+          display: 'flex',
+          alignItems: 'flex-start',
+          gap: 6,
+          padding: '6px 8px',
+          fontSize: 12,
+          lineHeight: 1.35,
+          color: '#cf1322',
+          background: '#fff2f0',
+          border: '1px solid #ffccc7',
+          borderRadius: 6,
+        }}
+      >
+        <CloseCircleOutlined style={{ marginTop: 1, flexShrink: 0 }} />
+        <span style={{ wordBreak: 'break-word' }}>
+          {formatJsonSyntaxError(syntaxError)}
+        </span>
+      </div>
     ) : null;
 
   const toolbar = (showFullscreen: boolean) => (
@@ -151,6 +165,7 @@ export function JsonCodeField({
     <>
       <Space direction="vertical" size={8} style={{ width: '100%' }}>
         {toolbar(true)}
+        {errorPanel}
         <JsonCodeMirror
           value={value}
           height={`${minHeight}px`}
@@ -159,7 +174,6 @@ export function JsonCodeField({
           invalid={invalid}
           onChange={onChange}
         />
-        {errorPanel}
       </Space>
 
       <Modal
@@ -189,6 +203,7 @@ export function JsonCodeField({
         destroyOnClose={false}
       >
         <Space direction="vertical" size={8} style={{ width: '100%' }}>
+          {errorPanel}
           <JsonCodeMirror
             value={value}
             height={fullscreenBodyHeight}
@@ -197,7 +212,6 @@ export function JsonCodeField({
             invalid={invalid}
             onChange={onChange}
           />
-          {errorPanel}
         </Space>
       </Modal>
     </>
