@@ -16,6 +16,13 @@ import {
   Upload,
 } from 'antd';
 import type { UploadProps } from 'antd';
+import { JsonCodeField } from '@/shared/components/json-code-field';
+import {
+  formatJsonSyntaxError,
+  formatJsonText,
+  getJsonSyntaxError,
+  validateJsonCodeField,
+} from '@/shared/utils/json-format';
 import { PageHeader } from '@/shared/components/page-header';
 import { normalizeError } from '@/shared/api/error';
 import { useAuth } from '@/shared/auth/use-auth';
@@ -33,6 +40,8 @@ import {
   type DataProviderItem,
   type DataStatisticItem,
   type StatisticChartType,
+  type StatisticGeoScope,
+  type StatisticOutputKind,
 } from '../domain/statistic';
 
 interface ProviderFormValues {
@@ -114,17 +123,24 @@ function ProviderLogoField({
 interface MasterFormValues {
   provider_id: string;
   enabled: boolean;
+  geo_scope: StatisticGeoScope;
+  output_kind: StatisticOutputKind;
   chart_type: StatisticChartType;
   map_version: number;
   source_url: string;
+  source_page_url: string;
   metadata_title: string;
   title_template: string;
   ast_json: string;
 }
 
+function sourceAdapterForMapVersion(mapVersion: number) {
+  return mapVersion === 2 ? 'ast_inline_v2' : 'opendata_sambas_json_v1';
+}
+
 function prettyAst(raw: string): string {
   try {
-    return JSON.stringify(JSON.parse(raw) as unknown, null, 2);
+    return formatJsonText(raw);
   } catch {
     return raw;
   }
@@ -152,6 +168,7 @@ export function StatisticsPage() {
   const [editingMaster, setEditingMaster] = useState<DataStatisticItem | null>(null);
   const [masterForm] = Form.useForm<MasterFormValues>();
   const [masterSaving, setMasterSaving] = useState(false);
+  const masterMapVersion = Form.useWatch('map_version', masterForm) ?? 1;
 
   const providers = providersQuery.data ?? [];
   const masters = mastersQuery.data ?? [];
@@ -212,6 +229,13 @@ export function StatisticsPage() {
   const openCreateMaster = () => {
     setEditingMaster(null);
     masterForm.resetFields();
+    masterForm.setFieldsValue({
+      enabled: false,
+      geo_scope: 'kecamatan',
+      output_kind: 'chart',
+      chart_type: 'line',
+      map_version: 1,
+    });
     setMasterDrawer(true);
   };
 
@@ -220,9 +244,12 @@ export function StatisticsPage() {
     masterForm.setFieldsValue({
       provider_id: row.providerId,
       enabled: row.enabled,
+      geo_scope: row.geoScope,
+      output_kind: row.outputKind,
       chart_type: row.chartType,
       map_version: row.mapVersion,
       source_url: row.sourceUrl,
+      source_page_url: row.sourcePageUrl,
       metadata_title: row.metadataTitle,
       title_template: row.titleTemplate,
       ast_json: prettyAst(row.astJson),
@@ -233,22 +260,28 @@ export function StatisticsPage() {
   const saveMaster = async (values: MasterFormValues) => {
     setMasterSaving(true);
     try {
-      let astJson = values.ast_json.trim();
-      try {
-        astJson = JSON.stringify(JSON.parse(astJson) as unknown);
-      } catch {
-        message.error('ast_json bukan JSON valid');
+      const syntaxErr = getJsonSyntaxError(values.ast_json, { allowEmpty: false });
+      if (syntaxErr) {
+        message.error(formatJsonSyntaxError(syntaxErr));
         return;
       }
+      const astJson = JSON.stringify(JSON.parse(values.ast_json.trim()) as unknown);
+      const mapVersion = values.map_version;
+      const sourceAdapter = sourceAdapterForMapVersion(mapVersion);
+      const sourceUrl = values.source_url?.trim() ?? '';
+
       if (editingMaster) {
         await updateMaster.mutateAsync({
           id: editingMaster.id,
           provider_id: values.provider_id,
           enabled: values.enabled,
+          geo_scope: values.geo_scope,
+          output_kind: values.output_kind,
           chart_type: values.chart_type,
-          map_version: values.map_version,
-          source_adapter: 'opendata_sambas_json_v1',
-          source_url: values.source_url.trim(),
+          map_version: mapVersion,
+          source_adapter: sourceAdapter,
+          source_url: sourceUrl,
+          source_page_url: values.source_page_url.trim(),
           rows_path: 'data',
           metadata_title: values.metadata_title.trim(),
           title_template: values.title_template.trim(),
@@ -259,10 +292,13 @@ export function StatisticsPage() {
         await createMaster.mutateAsync({
           provider_id: values.provider_id,
           enabled: values.enabled,
+          geo_scope: values.geo_scope,
+          output_kind: values.output_kind,
           chart_type: values.chart_type,
-          map_version: values.map_version,
-          source_adapter: 'opendata_sambas_json_v1',
-          source_url: values.source_url.trim(),
+          map_version: mapVersion,
+          source_adapter: sourceAdapter,
+          source_url: sourceUrl,
+          source_page_url: values.source_page_url.trim(),
           rows_path: 'data',
           metadata_title: values.metadata_title.trim(),
           title_template: values.title_template.trim(),
@@ -341,6 +377,24 @@ export function StatisticsPage() {
                   pagination={false}
                   columns={[
                     { title: 'Judul', dataIndex: 'metadataTitle', key: 'metadataTitle' },
+                    {
+                      title: 'Scope',
+                      dataIndex: 'geoScope',
+                      key: 'geoScope',
+                      width: 100,
+                    },
+                    {
+                      title: 'Output',
+                      dataIndex: 'outputKind',
+                      key: 'outputKind',
+                      width: 80,
+                    },
+                    {
+                      title: 'Map',
+                      dataIndex: 'mapVersion',
+                      key: 'mapVersion',
+                      width: 56,
+                    },
                     {
                       title: 'Chart',
                       dataIndex: 'chartType',
@@ -450,8 +504,25 @@ export function StatisticsPage() {
         onClose={() => setMasterDrawer(false)}
         width={640}
         destroyOnHidden
+        footer={
+          <Button
+            type="primary"
+            htmlType="submit"
+            form="statistics-master-form"
+            loading={masterSaving}
+            block
+          >
+            Simpan
+          </Button>
+        }
+        styles={{ body: { paddingBottom: 8 } }}
       >
-        <Form layout="vertical" form={masterForm} onFinish={(v) => void saveMaster(v)}>
+        <Form
+          id="statistics-master-form"
+          layout="vertical"
+          form={masterForm}
+          onFinish={(v) => void saveMaster(v)}
+        >
           <Form.Item
             name="metadata_title"
             label="Judul metadata"
@@ -463,7 +534,42 @@ export function StatisticsPage() {
           <Form.Item name="provider_id" label="Provider" rules={[{ required: true }]}>
             <Select options={providerOptions} />
           </Form.Item>
-          <Form.Item name="chart_type" label="Tipe chart" rules={[{ required: true }]}>
+          <Form.Item
+            name="geo_scope"
+            label="Wilayah (geo_scope)"
+            rules={[{ required: true }]}
+            extra="Tab hub mobile: kabupaten, kecamatan, atau desa."
+          >
+            <Select
+              options={[
+                { value: 'kabupaten', label: 'kabupaten' },
+                { value: 'kecamatan', label: 'kecamatan' },
+                { value: 'desa', label: 'desa' },
+              ]}
+            />
+          </Form.Item>
+          <Form.Item
+            name="output_kind"
+            label="Jenis tampilan (output_kind)"
+            rules={[{ required: true }]}
+            extra="Tabel daftar (hotel): pilih table. Chart: chart."
+          >
+            <Select
+              options={[
+                { value: 'chart', label: 'chart' },
+                { value: 'table', label: 'table' },
+                { value: 'image', label: 'image' },
+                { value: 'url', label: 'url' },
+                { value: 'text', label: 'text' },
+              ]}
+            />
+          </Form.Item>
+          <Form.Item
+            name="chart_type"
+            label="Tipe chart (placeholder DB)"
+            rules={[{ required: true }]}
+            extra="Wajib di DB meski output_kind = table; biasanya line."
+          >
             <Select
               options={[
                 { value: 'line', label: 'line' },
@@ -473,10 +579,44 @@ export function StatisticsPage() {
               ]}
             />
           </Form.Item>
-          <Form.Item name="map_version" label="Map version" rules={[{ required: true }]}>
-            <Select options={[{ value: 1, label: '1' }]} />
+          <Form.Item
+            name="map_version"
+            label="Map version"
+            rules={[{ required: true }]}
+            extra="1 = Open Data fetch (source_url). 2 = ast_inline_v2 + data[] di ast_json."
+          >
+            <Select
+              options={[
+                { value: 1, label: '1 - Open Data (opendata_sambas_json_v1)' },
+                { value: 2, label: '2 - Inline (ast_inline_v2)' },
+              ]}
+            />
           </Form.Item>
-          <Form.Item name="source_url" label="Source URL" rules={[{ required: true, type: 'url' }]}>
+          <Form.Item
+            name="source_url"
+            label="URL JSON (fetch data)"
+            rules={[
+              {
+                required: masterMapVersion === 1,
+                type: 'url',
+                message: 'Wajib untuk map version 1',
+              },
+              { type: 'url', message: 'Format URL tidak valid' },
+            ]}
+            extra={
+              masterMapVersion === 1
+                ? 'Server fetch JSON (mis. …/json/94). Tidak ditampilkan ke pengguna.'
+                : 'Opsional untuk map version 2. Kosongkan bila semua baris ada di ast_json.data[].'
+            }
+          >
+            <Input />
+          </Form.Item>
+          <Form.Item
+            name="source_page_url"
+            label="URL halaman data (untuk pengguna)"
+            rules={[{ type: 'url' }]}
+            extra="Halaman view di Open Data atau sumber lain. Jadi tombol Buka data asli di mobile."
+          >
             <Input />
           </Form.Item>
           <Form.Item
@@ -493,14 +633,16 @@ export function StatisticsPage() {
           <Form.Item
             name="ast_json"
             label="ast_json"
-            rules={[{ required: true }]}
-            extra="Tempel JSON map v1. Alias dari/localId di sini."
+            rules={[{ required: true }, { validator: validateJsonCodeField }]}
+            validateTrigger={['onChange', 'onBlur']}
+            extra={
+              masterMapVersion === 2
+                ? 'Map v2: join + encoding + data[] (tabular) atau payload (text/url/image). Lihat STATISTIC_AST_BOOK.md.'
+                : 'Map v1: join + encoding, tanpa data[]. Alias di join.aliases.'
+            }
           >
-            <Input.TextArea rows={18} style={{ fontFamily: 'monospace', fontSize: 12 }} />
+            <JsonCodeField minHeight={400} fullscreenTitle="ast_json" />
           </Form.Item>
-          <Button type="primary" htmlType="submit" loading={masterSaving}>
-            Simpan
-          </Button>
         </Form>
       </Drawer>
     </>

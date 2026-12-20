@@ -1,5 +1,9 @@
 export type StatisticChartType = 'line' | 'bar_vertical' | 'bar_horizontal' | 'pie';
 
+export type StatisticGeoScope = 'kabupaten' | 'kecamatan' | 'desa';
+
+export type StatisticOutputKind = 'chart' | 'table' | 'image' | 'url' | 'text';
+
 export interface DataProviderItem {
   id: string;
   name: string;
@@ -15,10 +19,13 @@ export interface DataStatisticItem {
   slug: string;
   providerId: string;
   enabled: boolean;
+  geoScope: StatisticGeoScope;
+  outputKind: StatisticOutputKind;
   chartType: StatisticChartType;
   mapVersion: number;
   sourceAdapter: string;
   sourceUrl: string;
+  sourcePageUrl: string;
   rowsPath: string;
   metadataTitle: string;
   titleTemplate: string;

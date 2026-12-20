@@ -6,3 +6,6 @@ dist
 .env.*
 .DS_Store
 *.tsbuildinfo
+
+# graphify index (generated lokal; jangan commit)
+graphify-out/

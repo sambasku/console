@@ -26,6 +26,11 @@ export interface ContentReportSnapshot {
   displayName: string | null;
 }
 
+export interface ContentReportEvidence {
+  url: string;
+  providerFileId: string;
+}
+
 export interface ContentReport {
   id: string;
   targetType: ContentReportTarget;
@@ -37,6 +42,7 @@ export interface ContentReport {
   displayName: string | null;
   reasonCode: string;
   note: string | null;
+  reporterEvidence: ContentReportEvidence[];
   status: ContentReportStatus;
   resolution: ContentReportResolution | null;
   resolutionNote: string | null;
@@ -64,6 +70,7 @@ interface ReportWire {
   display_name: string | null;
   reason_code: string;
   note: string | null;
+  reporter_evidence?: { url: string; provider_file_id: string }[];
   status: ContentReportStatus;
   resolution: ContentReportResolution | null;
   resolution_note: string | null;
@@ -95,6 +102,10 @@ function mapReport(w: ReportWire): ContentReport {
     displayName: w.display_name,
     reasonCode: w.reason_code,
     note: w.note,
+    reporterEvidence: (w.reporter_evidence ?? []).map((img) => ({
+      url: img.url,
+      providerFileId: img.provider_file_id,
+    })),
     status: w.status,
     resolution: w.resolution,
     resolutionNote: w.resolution_note,

@@ -3,6 +3,8 @@ import type {
   DataProviderItem,
   DataStatisticItem,
   StatisticChartType,
+  StatisticGeoScope,
+  StatisticOutputKind,
 } from '../domain/statistic';
 
 interface ProviderWire {
@@ -20,10 +22,13 @@ interface StatisticWire {
   slug: string;
   provider_id: string;
   enabled: boolean;
+  geo_scope: StatisticGeoScope;
+  output_kind: StatisticOutputKind;
   chart_type: StatisticChartType;
   map_version: number;
   source_adapter: string;
   source_url: string;
+  source_page_url: string;
   rows_path: string;
   metadata_title: string;
   title_template: string;
@@ -56,10 +61,13 @@ function mapStatistic(w: StatisticWire): DataStatisticItem {
     slug: w.slug,
     providerId: w.provider_id,
     enabled: w.enabled,
+    geoScope: w.geo_scope ?? 'kecamatan',
+    outputKind: w.output_kind ?? 'chart',
     chartType: w.chart_type,
     mapVersion: w.map_version,
     sourceAdapter: w.source_adapter,
     sourceUrl: w.source_url,
+    sourcePageUrl: w.source_page_url,
     rowsPath: w.rows_path,
     metadataTitle: w.metadata_title,
     titleTemplate: w.title_template,
@@ -123,10 +131,13 @@ export async function listStatisticsRequest(signal?: AbortSignal): Promise<DataS
 export async function createStatisticRequest(body: {
   provider_id: string;
   enabled?: boolean;
+  geo_scope: StatisticGeoScope;
+  output_kind: StatisticOutputKind;
   chart_type: StatisticChartType;
   map_version?: number;
-  source_adapter: 'opendata_sambas_json_v1';
+  source_adapter: 'opendata_sambas_json_v1' | 'ast_inline_v2';
   source_url: string;
+  source_page_url?: string;
   rows_path?: 'data';
   metadata_title: string;
   title_template: string;
@@ -141,10 +152,13 @@ export async function updateStatisticRequest(
   body: {
     provider_id?: string;
     enabled?: boolean;
+    geo_scope?: StatisticGeoScope;
+    output_kind?: StatisticOutputKind;
     chart_type?: StatisticChartType;
     map_version?: number;
-    source_adapter?: 'opendata_sambas_json_v1';
+    source_adapter?: 'opendata_sambas_json_v1' | 'ast_inline_v2';
     source_url?: string;
+    source_page_url?: string;
     rows_path?: 'data';
     metadata_title?: string;
     title_template?: string;
