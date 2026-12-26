@@ -2,7 +2,13 @@ export type StatisticChartType = 'line' | 'bar_vertical' | 'bar_horizontal' | 'p
 
 export type StatisticGeoScope = 'kabupaten' | 'kecamatan' | 'desa';
 
-export type StatisticOutputKind = 'chart' | 'table' | 'image' | 'url' | 'text';
+export type StatisticOutputKind =
+  | 'chart'
+  | 'table'
+  | 'image'
+  | 'url'
+  | 'text'
+  | 'markdown';
 
 export interface DataProviderItem {
   id: string;
@@ -14,10 +20,20 @@ export interface DataProviderItem {
   updatedAt: number | null;
 }
 
+export interface StatisticCategoryItem {
+  id: string;
+  slug: string;
+  label: string;
+  sortOrder: number;
+  createdAt: number;
+  updatedAt: number | null;
+}
+
 export interface DataStatisticItem {
   id: string;
   slug: string;
   providerId: string;
+  categoryId: string | null;
   enabled: boolean;
   geoScope: StatisticGeoScope;
   outputKind: StatisticOutputKind;

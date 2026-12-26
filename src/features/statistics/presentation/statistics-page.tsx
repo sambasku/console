@@ -23,15 +23,51 @@ import {
   getJsonSyntaxError,
   validateJsonCodeField,
 } from '@/shared/utils/json-format';
+
+async function validateStatisticSourceUrl(_: unknown, value: string | undefined) {
+  const v = (value ?? '').trim();
+  if (!v) return;
+  const allowed = new Set(['name', 'slug', 'code', 'id_wilayah']);
+  if (/\{[a-z][a-z0-9_]*\}/.test(v)) {
+    for (const m of v.matchAll(/\{([a-z][a-z0-9_]*)\}/g)) {
+      const key = m[1];
+      if (key && !allowed.has(key)) {
+        throw new Error(
+          `Placeholder {${key}} tidak didukung. Pakai {name}, {slug}, {code}, atau {id_wilayah}.`,
+        );
+      }
+    }
+    const probe = v
+      .replace(/\{name\}/gi, 'Selakau%20Timur')
+      .replace(/\{slug\}/gi, 'selakau-timur')
+      .replace(/\{code\}/gi, '')
+      .replace(/\{id_wilayah\}/gi, 'probe-vendor-wilayah-id');
+    try {
+      new URL(probe);
+    } catch {
+      throw new Error('URL tidak valid setelah substitusi placeholder');
+    }
+    return;
+  }
+  try {
+    new URL(v);
+  } catch {
+    throw new Error('Format URL tidak valid');
+  }
+}
 import { PageHeader } from '@/shared/components/page-header';
 import { normalizeError } from '@/shared/api/error';
 import { useAuth } from '@/shared/auth/use-auth';
 import {
+  useCreateCategory,
   useCreateProvider,
   useCreateStatistic,
+  useDeleteCategory,
   useSetStatisticEnabled,
+  useStatisticCategories,
   useStatisticsMasters,
   useStatisticsProviders,
+  useUpdateCategory,
   useUpdateProvider,
   useUpdateStatistic,
 } from '../application/use-statistics';
@@ -39,6 +75,7 @@ import { uploadDataProviderLogo } from '../infrastructure/statistics-api';
 import {
   type DataProviderItem,
   type DataStatisticItem,
+  type StatisticCategoryItem,
   type StatisticChartType,
   type StatisticGeoScope,
   type StatisticOutputKind,
@@ -120,8 +157,15 @@ function ProviderLogoField({
   );
 }
 
+interface CategoryFormValues {
+  slug: string;
+  label: string;
+  sort_order?: number;
+}
+
 interface MasterFormValues {
   provider_id: string;
+  category_id?: string | null;
   enabled: boolean;
   geo_scope: StatisticGeoScope;
   output_kind: StatisticOutputKind;
@@ -152,7 +196,11 @@ export function StatisticsPage() {
   const { message } = AntdApp.useApp();
 
   const providersQuery = useStatisticsProviders(canManage);
+  const categoriesQuery = useStatisticCategories(canManage);
   const mastersQuery = useStatisticsMasters(canManage);
+  const createCategory = useCreateCategory();
+  const updateCategory = useUpdateCategory();
+  const deleteCategory = useDeleteCategory();
   const createProvider = useCreateProvider();
   const updateProvider = useUpdateProvider();
   const createMaster = useCreateStatistic();
@@ -170,13 +218,82 @@ export function StatisticsPage() {
   const [masterSaving, setMasterSaving] = useState(false);
   const masterMapVersion = Form.useWatch('map_version', masterForm) ?? 1;
 
+  const [categoryDrawer, setCategoryDrawer] = useState(false);
+  const [editingCategory, setEditingCategory] = useState<StatisticCategoryItem | null>(null);
+  const [categoryForm] = Form.useForm<CategoryFormValues>();
+  const [categorySaving, setCategorySaving] = useState(false);
+
   const providers = providersQuery.data ?? [];
+  const categories = categoriesQuery.data ?? [];
   const masters = mastersQuery.data ?? [];
+
+  const categoryLabelById = useMemo(
+    () => new Map(categories.map((c) => [c.id, c.label])),
+    [categories],
+  );
 
   const providerOptions = useMemo(
     () => providers.map((p) => ({ value: p.id, label: p.name })),
     [providers],
   );
+
+  const categoryOptions = useMemo(
+    () => categories.map((c) => ({ value: c.id, label: `${c.label} (${c.slug})` })),
+    [categories],
+  );
+
+  const openCreateCategory = () => {
+    setEditingCategory(null);
+    categoryForm.resetFields();
+    categoryForm.setFieldsValue({ sort_order: 0 });
+    setCategoryDrawer(true);
+  };
+
+  const openEditCategory = (row: StatisticCategoryItem) => {
+    setEditingCategory(row);
+    categoryForm.setFieldsValue({
+      slug: row.slug,
+      label: row.label,
+      sort_order: row.sortOrder,
+    });
+    setCategoryDrawer(true);
+  };
+
+  const saveCategory = async (values: CategoryFormValues) => {
+    setCategorySaving(true);
+    try {
+      if (editingCategory) {
+        await updateCategory.mutateAsync({
+          id: editingCategory.id,
+          slug: values.slug.trim(),
+          label: values.label.trim(),
+          sort_order: values.sort_order ?? 0,
+        });
+        message.success('Kategori diperbarui');
+      } else {
+        await createCategory.mutateAsync({
+          slug: values.slug.trim(),
+          label: values.label.trim(),
+          sort_order: values.sort_order ?? 0,
+        });
+        message.success('Kategori dibuat');
+      }
+      setCategoryDrawer(false);
+    } catch (err) {
+      message.error(normalizeError(err).message);
+    } finally {
+      setCategorySaving(false);
+    }
+  };
+
+  const removeCategory = async (row: StatisticCategoryItem) => {
+    try {
+      await deleteCategory.mutateAsync(row.id);
+      message.success('Kategori dihapus');
+    } catch (err) {
+      message.error(normalizeError(err).message);
+    }
+  };
 
   const openCreateProvider = () => {
     setEditingProvider(null);
@@ -243,6 +360,7 @@ export function StatisticsPage() {
     setEditingMaster(row);
     masterForm.setFieldsValue({
       provider_id: row.providerId,
+      category_id: row.categoryId,
       enabled: row.enabled,
       geo_scope: row.geoScope,
       output_kind: row.outputKind,
@@ -274,6 +392,7 @@ export function StatisticsPage() {
         await updateMaster.mutateAsync({
           id: editingMaster.id,
           provider_id: values.provider_id,
+          category_id: values.category_id ?? null,
           enabled: values.enabled,
           geo_scope: values.geo_scope,
           output_kind: values.output_kind,
@@ -291,6 +410,7 @@ export function StatisticsPage() {
       } else {
         await createMaster.mutateAsync({
           provider_id: values.provider_id,
+          category_id: values.category_id ?? null,
           enabled: values.enabled,
           geo_scope: values.geo_scope,
           output_kind: values.output_kind,
@@ -341,6 +461,7 @@ export function StatisticsPage() {
               icon={<ReloadOutlined />}
               onClick={() => {
                 void providersQuery.refetch();
+                void categoriesQuery.refetch();
                 void mastersQuery.refetch();
               }}
             />
@@ -377,6 +498,15 @@ export function StatisticsPage() {
                   pagination={false}
                   columns={[
                     { title: 'Judul', dataIndex: 'metadataTitle', key: 'metadataTitle' },
+                    {
+                      title: 'Kategori',
+                      key: 'category',
+                      width: 120,
+                      render: (_, row) =>
+                        row.categoryId
+                          ? (categoryLabelById.get(row.categoryId) ?? row.categoryId)
+                          : '-',
+                    },
                     {
                       title: 'Scope',
                       dataIndex: 'geoScope',
@@ -433,6 +563,50 @@ export function StatisticsPage() {
             ),
           },
           {
+            key: 'categories',
+            label: 'Kategori',
+            children: (
+              <>
+                <Space style={{ marginBottom: 12 }}>
+                  <Button type="primary" icon={<PlusOutlined />} onClick={openCreateCategory}>
+                    Kategori baru
+                  </Button>
+                </Space>
+                <Table<StatisticCategoryItem>
+                  rowKey="id"
+                  loading={categoriesQuery.isLoading}
+                  dataSource={categories}
+                  pagination={false}
+                  columns={[
+                    { title: 'Label', dataIndex: 'label', key: 'label' },
+                    { title: 'Slug', dataIndex: 'slug', key: 'slug', width: 160 },
+                    { title: 'Urutan', dataIndex: 'sortOrder', key: 'sortOrder', width: 80 },
+                    {
+                      title: '',
+                      key: 'actions',
+                      width: 160,
+                      render: (_, row) => (
+                        <Space>
+                          <Button type="link" onClick={() => openEditCategory(row)}>
+                            Edit
+                          </Button>
+                          <Button
+                            type="link"
+                            danger
+                            icon={<DeleteOutlined />}
+                            onClick={() => void removeCategory(row)}
+                          >
+                            Hapus
+                          </Button>
+                        </Space>
+                      ),
+                    },
+                  ]}
+                />
+              </>
+            ),
+          },
+          {
             key: 'providers',
             label: 'Provider',
             children: (
@@ -467,6 +641,34 @@ export function StatisticsPage() {
           },
         ]}
       />
+
+      <Drawer
+        title={editingCategory ? 'Edit kategori' : 'Kategori baru'}
+        open={categoryDrawer}
+        onClose={() => setCategoryDrawer(false)}
+        width={420}
+        destroyOnHidden
+      >
+        <Form layout="vertical" form={categoryForm} onFinish={(v) => void saveCategory(v)}>
+          <Form.Item
+            name="slug"
+            label="Slug"
+            rules={[{ required: true }]}
+            extra="huruf kecil, angka, underscore"
+          >
+            <Input placeholder="penduduk" disabled={!!editingCategory} />
+          </Form.Item>
+          <Form.Item name="label" label="Label" rules={[{ required: true }]}>
+            <Input placeholder="Penduduk" />
+          </Form.Item>
+          <Form.Item name="sort_order" label="Urutan tampil">
+            <Input type="number" />
+          </Form.Item>
+          <Button type="primary" htmlType="submit" loading={categorySaving}>
+            Simpan
+          </Button>
+        </Form>
+      </Drawer>
 
       <Drawer
         title={editingProvider ? 'Edit provider' : 'Provider baru'}
@@ -534,6 +736,15 @@ export function StatisticsPage() {
           <Form.Item name="provider_id" label="Provider" rules={[{ required: true }]}>
             <Select options={providerOptions} />
           </Form.Item>
+          <Form.Item name="category_id" label="Kategori (opsional)">
+            <Select
+              allowClear
+              options={categoryOptions}
+              showSearch
+              optionFilterProp="label"
+              placeholder="Tanpa kategori"
+            />
+          </Form.Item>
           <Form.Item
             name="geo_scope"
             label="Wilayah (geo_scope)"
@@ -561,6 +772,7 @@ export function StatisticsPage() {
                 { value: 'image', label: 'image' },
                 { value: 'url', label: 'url' },
                 { value: 'text', label: 'text' },
+                { value: 'markdown', label: 'markdown' },
               ]}
             />
           </Form.Item>
@@ -598,14 +810,13 @@ export function StatisticsPage() {
             rules={[
               {
                 required: masterMapVersion === 1,
-                type: 'url',
                 message: 'Wajib untuk map version 1',
               },
-              { type: 'url', message: 'Format URL tidak valid' },
+              { validator: validateStatisticSourceUrl },
             ]}
             extra={
               masterMapVersion === 1
-                ? 'Server fetch JSON (mis. …/json/94). Tidak ditampilkan ke pengguna.'
+                ? 'Server fetch JSON. Placeholder: {name}, {slug}, {code}, {id_wilayah} (map di ast_json.source_url_map).'
                 : 'Opsional untuk map version 2. Kosongkan bila semua baris ada di ast_json.data[].'
             }
           >
@@ -614,8 +825,8 @@ export function StatisticsPage() {
           <Form.Item
             name="source_page_url"
             label="URL halaman data (untuk pengguna)"
-            rules={[{ type: 'url' }]}
-            extra="Halaman view di Open Data atau sumber lain. Jadi tombol Buka data asli di mobile."
+            rules={[{ validator: validateStatisticSourceUrl }]}
+            extra="Halaman view Open Data / sumber lain. Boleh {name}, {slug}, {code}. Tombol Buka data asli di mobile."
           >
             <Input />
           </Form.Item>

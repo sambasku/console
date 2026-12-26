@@ -1,16 +1,21 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
+  createCategoryRequest,
   createProviderRequest,
+  deleteCategoryRequest,
   getStatisticViewsReportRequest,
   createStatisticRequest,
+  listCategoriesRequest,
   listProvidersRequest,
   listStatisticsRequest,
   setStatisticEnabledRequest,
+  updateCategoryRequest,
   updateProviderRequest,
   updateStatisticRequest,
 } from '../infrastructure/statistics-api';
 
 const PROVIDERS_KEY = ['statistics', 'providers'] as const;
+const CATEGORIES_KEY = ['statistics', 'categories'] as const;
 const STATISTICS_KEY = ['statistics', 'masters'] as const;
 
 export function useStatisticsProviders(enabled = true) {
@@ -22,12 +27,49 @@ export function useStatisticsProviders(enabled = true) {
   });
 }
 
+export function useStatisticCategories(enabled = true) {
+  return useQuery({
+    queryKey: CATEGORIES_KEY,
+    queryFn: ({ signal }) => listCategoriesRequest(signal),
+    enabled,
+    staleTime: 30_000,
+  });
+}
+
 export function useStatisticsMasters(enabled = true) {
   return useQuery({
     queryKey: STATISTICS_KEY,
     queryFn: ({ signal }) => listStatisticsRequest(signal),
     enabled,
     staleTime: 30_000,
+  });
+}
+
+export function useCreateCategory() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: createCategoryRequest,
+    onSuccess: () => void qc.invalidateQueries({ queryKey: CATEGORIES_KEY }),
+  });
+}
+
+export function useUpdateCategory() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      id,
+      ...body
+    }: { id: string } & Parameters<typeof updateCategoryRequest>[1]) =>
+      updateCategoryRequest(id, body),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: CATEGORIES_KEY }),
+  });
+}
+
+export function useDeleteCategory() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: deleteCategoryRequest,
+    onSuccess: () => void qc.invalidateQueries({ queryKey: CATEGORIES_KEY }),
   });
 }
 

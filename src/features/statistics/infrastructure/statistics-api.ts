@@ -2,6 +2,7 @@ import { client } from '@/shared/api/client';
 import type {
   DataProviderItem,
   DataStatisticItem,
+  StatisticCategoryItem,
   StatisticChartType,
   StatisticGeoScope,
   StatisticOutputKind,
@@ -17,10 +18,20 @@ interface ProviderWire {
   updated_at: number | null;
 }
 
+interface CategoryWire {
+  id: string;
+  slug: string;
+  label: string;
+  sort_order: number;
+  created_at: number;
+  updated_at: number | null;
+}
+
 interface StatisticWire {
   id: string;
   slug: string;
   provider_id: string;
+  category_id: string | null;
   enabled: boolean;
   geo_scope: StatisticGeoScope;
   output_kind: StatisticOutputKind;
@@ -55,11 +66,23 @@ function mapProvider(w: ProviderWire): DataProviderItem {
   };
 }
 
+function mapCategory(w: CategoryWire): StatisticCategoryItem {
+  return {
+    id: w.id,
+    slug: w.slug,
+    label: w.label,
+    sortOrder: w.sort_order,
+    createdAt: w.created_at,
+    updatedAt: w.updated_at,
+  };
+}
+
 function mapStatistic(w: StatisticWire): DataStatisticItem {
   return {
     id: w.id,
     slug: w.slug,
     providerId: w.provider_id,
+    categoryId: w.category_id ?? null,
     enabled: w.enabled,
     geoScope: w.geo_scope ?? 'kecamatan',
     outputKind: w.output_kind ?? 'chart',
@@ -120,6 +143,41 @@ export async function updateProviderRequest(
   return mapProvider(res.data.data);
 }
 
+export async function listCategoriesRequest(signal?: AbortSignal): Promise<StatisticCategoryItem[]> {
+  const res = await client.get<{ success: true; data: { items: CategoryWire[] } }>(
+    '/admin/statistics/categories',
+    { signal },
+  );
+  return res.data.data.items.map(mapCategory);
+}
+
+export async function createCategoryRequest(body: {
+  slug: string;
+  label: string;
+  sort_order?: number;
+}): Promise<StatisticCategoryItem> {
+  const res = await client.post<{ success: true; data: CategoryWire }>(
+    '/admin/statistics/categories',
+    body,
+  );
+  return mapCategory(res.data.data);
+}
+
+export async function updateCategoryRequest(
+  id: string,
+  body: { slug?: string; label?: string; sort_order?: number },
+): Promise<StatisticCategoryItem> {
+  const res = await client.patch<{ success: true; data: CategoryWire }>(
+    `/admin/statistics/categories/${id}`,
+    body,
+  );
+  return mapCategory(res.data.data);
+}
+
+export async function deleteCategoryRequest(id: string): Promise<void> {
+  await client.delete(`/admin/statistics/categories/${id}`);
+}
+
 export async function listStatisticsRequest(signal?: AbortSignal): Promise<DataStatisticItem[]> {
   const res = await client.get<{ success: true; data: { items: StatisticWire[] } }>(
     '/admin/statistics',
@@ -130,6 +188,7 @@ export async function listStatisticsRequest(signal?: AbortSignal): Promise<DataS
 
 export async function createStatisticRequest(body: {
   provider_id: string;
+  category_id?: string | null;
   enabled?: boolean;
   geo_scope: StatisticGeoScope;
   output_kind: StatisticOutputKind;
@@ -151,6 +210,7 @@ export async function updateStatisticRequest(
   id: string,
   body: {
     provider_id?: string;
+    category_id?: string | null;
     enabled?: boolean;
     geo_scope?: StatisticGeoScope;
     output_kind?: StatisticOutputKind;
